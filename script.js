@@ -1,1 +1,4 @@
-console.log("Online Tools Script Loaded");
+function clearPhoto() {
+    alert("Photo Clear Online is ready!");
+}
+
