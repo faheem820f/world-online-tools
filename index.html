@@ -1,133 +1,649 @@
-<!DOCTYPE html><html lang="en">
+<!DOCTYPE html>
+<html lang="en">
+
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>World Online Tools - Free Online Tools</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<meta name="description" content="Use free online tools for images, PDF, QR codes, currency, text and video.">
-<meta name="keywords" content="Free Online Tools, Image Tools, PDF Converter, QR Code Generator, Video Tools">
+    <title>World Online Tools - Free Online Tools</title>
 
-<link rel="stylesheet" href="style.css">
+    <meta name="description" content="Use free online tools for image editing, image compression, PDF conversion, QR codes, video, text, currency and SEO.">
+    <meta name="keywords" content="Free Online Tools, Image Compressor, Photo Enhancer, PDF Converter, QR Code Generator, Video Converter, Word Counter">
+    <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#0756d8">
 
-<!-- PDF Libraries -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <link rel="stylesheet" href="style.css">
 
-<!-- FFmpeg Library -->
-<script src="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js"></script>
+    <!-- PDF Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
-<!-- Website JavaScript -->
-<script src="script.js" defer></script>
-<script src="video-tools.js" defer></script>
+    <!-- FFmpeg Library -->
+    <script src="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js"></script>
 
-</head><body><header>
-    <h1>World Online Tools</h1>
-    <p>Free Online Tools for Everyone Around the World</p>
-</header><nav class="site-nav">
-    <a href="#home">Home</a>
-    <a href="#tools">Tools</a>
-    <a href="#premium">Premium</a>
-    <a href="#offers">Offers</a>
-    <a href="#about">About</a>
-</nav><main id="home"><section class="welcome">
-    <h2>Welcome to World Online Tools!</h2>
-    <p>Your all-in-one destination for useful online tools.</p>
-</section>
+    <!-- Main JavaScript Files -->
+    <script src="script.js" defer></script>
+    <script src="video-tools.js" defer></script>
 
-<section id="tools">
-    <h2>Explore Our Tools</h2>
-    <p>Search for the tool you need.</p>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-    <input
-        type="search"
-        id="toolSearch"
-        placeholder="Search tools..."
-        aria-label="Search tools"
-    >
+        html {
+            scroll-behavior: smooth;
+        }
 
-    <div class="tools" id="toolsList">
-        <button onclick="clearPhoto()">Photo Clear Online</button>
-        <button onclick="compressImage()">Image Compressor</button>
-        <button onclick="enhanceImage()">Image Enhancer</button>
-        <button onclick="pdfConvert()">PDF Converter</button>
-        <button onclick="removeBackground()">Photo Background Remover</button>
-        <button onclick="resizeImage()">Image Resizer</button>
-        <button onclick="countWords()">Word Counter</button>
-        <button onclick="convertLanguage()">Language Converter</button>
-        <button onclick="generateQR()">QR Code Generator</button>
-        <button onclick="convertCurrency()">Currency Converter</button>
-        <button onclick="editVideo()">Video Editor</button>
-        <button onclick="convertVideo()">Video Converter</button>
-        <button onclick="formatCode()">Code Formatter</button>
-        <button onclick="generateMeta()">SEO Meta Tag Generator</button>
-    </div>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fc;
+            color: #202b3c;
+            line-height: 1.6;
+        }
 
-    <p id="noResults" hidden>No tools found.</p>
-</section>
+        a {
+            text-decoration: none;
+        }
 
-<section id="workspace">
-    <h2>Select a Tool</h2>
-    <p>Your selected tool will work here.</p>
-</section>
+        button,
+        input {
+            font: inherit;
+        }
 
-<section id="premium">
-    <h2>Premium Membership</h2>
-    <p>More advanced features are planned for Premium members.</p>
-    <button type="button" onclick="alert('Premium membership is coming soon!')">
-        Premium Coming Soon
-    </button>
-</section>
+        button {
+            cursor: pointer;
+        }
 
-<section id="offers">
-    <h2>Special Offers</h2>
-    <p>Stay tuned for upcoming offers and new features.</p>
-</section>
+        /* HEADER */
 
-<section id="advertising">
-    <h2>Advertisement</h2>
-    <p>Advertisement space. Ads will appear here after approval and setup.</p>
-</section>
+        header {
+            background: linear-gradient(135deg, #0756d8, #00358c);
+            color: white;
+            text-align: center;
+            padding: 45px 15px;
+        }
 
-<section id="about">
-    <h2>About Us</h2>
-    <p>World Online Tools provides simple and useful online tools for people around the world.</p>
-</section>
+        header h1 {
+            font-size: clamp(28px, 5vw, 44px);
+            margin-bottom: 10px;
+        }
 
-<section id="contact">
-    <h2>Contact Us</h2>
-    <p>Contact information will be added soon.</p>
-</section>
+        header p {
+            font-size: 16px;
+            opacity: 0.95;
+        }
 
-<section id="privacy">
-    <h2>Privacy Policy</h2>
-    <p>We aim to respect visitors' privacy. A complete privacy policy will be published before advertising services are enabled.</p>
-</section>
+        /* NAVIGATION */
 
-<section id="terms">
-    <h2>Terms & Conditions</h2>
-    <p>Please use this website responsibly. Full terms and conditions will be published soon.</p>
-</section>
+        .site-nav {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 15px;
+            background: #ffffff;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
 
-</main><footer>
-    <p>© 2026 World Online Tools. All Rights Reserved.</p>
-    <p>
-        <a href="#about">About</a> |
-        <a href="#contact">Contact</a> |
-        <a href="#privacy">Privacy Policy</a> |
-        <a href="#terms">Terms & Conditions</a>
-    </p>
-</footer><script>
-document.getElementById("toolSearch").addEventListener("input", function () {
-    const searchText = this.value.toLowerCase();
-    const buttons = document.querySelectorAll("#toolsList button");
-    let visibleCount = 0;
+        .site-nav a {
+            color: #174b9c;
+            font-weight: bold;
+            padding: 9px 14px;
+            border-radius: 7px;
+            transition: 0.2s;
+        }
 
-    buttons.forEach(function (button) {
-        const match = button.textContent.toLowerCase().includes(searchText);
-        button.style.display = match ? "" : "none";
-        if (match) visibleCount++;
-    });
+        .site-nav a:hover {
+            background: #e8f0ff;
+            color: #0756d8;
+        }
 
-    document.getElementById("noResults").hidden = visibleCount !== 0;
-});
-</script></body>
+        /* MAIN */
+
+        main {
+            width: 100%;
+            max-width: 1200px;
+            margin: auto;
+            padding: 25px 18px;
+        }
+
+        section {
+            background: #ffffff;
+            padding: 30px;
+            margin-bottom: 25px;
+            border-radius: 14px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.045);
+            scroll-margin-top: 90px;
+        }
+
+        section h2 {
+            font-size: 25px;
+            color: #0756d8;
+            margin-bottom: 12px;
+        }
+
+        section p {
+            color: #596579;
+            margin-bottom: 12px;
+        }
+
+        /* WELCOME */
+
+        .welcome {
+            text-align: center;
+            padding: 50px 25px;
+            background: linear-gradient(135deg, #e8f1ff, #ffffff);
+        }
+
+        .welcome h2 {
+            font-size: clamp(25px, 4vw, 36px);
+        }
+
+        .welcome p {
+            font-size: 17px;
+        }
+
+        /* SEARCH */
+
+        #toolSearch {
+            display: block;
+            width: 100%;
+            max-width: 650px;
+            padding: 15px 18px;
+            margin: 22px auto 28px;
+            border: 2px solid #dce5f4;
+            border-radius: 10px;
+            outline: none;
+            background: #ffffff;
+            font-size: 16px;
+        }
+
+        #toolSearch:focus {
+            border-color: #0756d8;
+        }
+
+        /* TOOL GRID */
+
+        .tools {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .tool-card {
+            background: #f7f9ff;
+            border: 1px solid #e2eafa;
+            border-radius: 12px;
+            padding: 20px 14px;
+            text-align: center;
+            transition: 0.25s;
+        }
+
+        .tool-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 7px 18px rgba(0,65,160,0.10);
+            border-color: #0756d8;
+        }
+
+        .tool-icon {
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .tool-card h3 {
+            font-size: 16px;
+            margin-bottom: 12px;
+            color: #253858;
+        }
+
+        .tool-card button {
+            width: 100%;
+            padding: 11px;
+            background: #0756d8;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .tool-card button:hover {
+            background: #00358c;
+        }
+
+        #noResults {
+            text-align: center;
+            padding: 20px;
+            color: #d12c2c;
+        }
+
+        /* WORKSPACE */
+
+        #workspace {
+            min-height: 160px;
+            text-align: center;
+            border: 2px dashed #c9d9f3;
+            background: #f9fbff;
+        }
+
+        /* OTHER SECTIONS */
+
+        .info-section {
+            text-align: center;
+        }
+
+        .action-button {
+            display: inline-block;
+            padding: 12px 22px;
+            background: #0756d8;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        /* FOOTER */
+
+        footer {
+            background: #10294f;
+            color: white;
+            text-align: center;
+            padding: 30px 15px;
+        }
+
+        footer p {
+            margin: 8px 0;
+        }
+
+        footer a {
+            color: #ffffff;
+            margin: 0 5px;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* MOBILE */
+
+        @media (max-width: 750px) {
+
+            .tools {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            section {
+                padding: 22px 16px;
+            }
+
+            .site-nav {
+                gap: 5px;
+            }
+
+            .site-nav a {
+                padding: 8px 10px;
+                font-size: 14px;
+            }
+        }
+
+        @media (max-width: 420px) {
+
+            .tools {
+                grid-template-columns: 1fr;
+            }
+
+            header {
+                padding: 35px 12px;
+            }
+
+            section h2 {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+
+    <header id="home">
+        <h1>World Online Tools</h1>
+        <p>Free Online Tools for Everyone Around the World</p>
+    </header>
+
+    <!-- NAVIGATION -->
+
+    <nav class="site-nav">
+        <a href="#home">Home</a>
+        <a href="#tools">All Tools</a>
+        <a href="#premium">Premium</a>
+        <a href="#offers">Offers</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+    </nav>
+
+    <main>
+
+        <!-- WELCOME -->
+
+        <section class="welcome">
+            <h2>Welcome to World Online Tools!</h2>
+
+            <p>
+                Your all-in-one destination for useful,
+                simple and free online tools.
+            </p>
+
+            <p>
+                Explore our tools and find the right solution
+                for your everyday tasks.
+            </p>
+        </section>
+
+        <!-- ALL TOOLS -->
+
+        <section id="tools">
+
+            <h2>Explore All Online Tools</h2>
+
+            <p>Search and select the tool you want to use.</p>
+
+            <input
+                type="search"
+                id="toolSearch"
+                placeholder="Search for a tool..."
+                aria-label="Search online tools"
+            >
+
+            <div class="tools" id="toolsList">
+
+                <div class="tool-card">
+                    <div class="tool-icon">📷</div>
+                    <h3>Photo Clear Online</h3>
+                    <button type="button" onclick="clearPhoto()">Open Tool</button>
+                </div>
+
+                <div class="tool-card">
+                    <div class="tool-icon">🗜️</div>
+                    <h3>Image Compressor</h3>
+                    <button type="button" onclick="compressImage()">Open Tool</button>
+                </div>
+
+                <div class="tool-card">
+                    <div class="tool-icon">✨</div>
+                    <h3>Image Enhancer</h3>
+                    <button type="button" onclick="enhanceImage()">Open Tool</button>
+                </div>
+
+                <div class="tool-card">
+                    <div class="tool-icon">📄</div>
+                    <h3>PDF Converter</h3>
+                    <button type="button" onclick="pdfConvert()">Open Tool</button>
+                </div>
+
+                <div class="tool-card">
+                    <div class="tool-icon">🖼️</div>
+                    <h3>Photo Background Remover</h3>
+                    <button type="button" onclick="removeBackground()">Open Tool</button>
+                </div>
+
+                <div class="tool-card">
+                    <div class="tool-icon">📐</div>
+                    <h3>Image Resizer</h3>
+                    <button type="button" onclick="resizeImage()">Open Tool</button>
+                </div>
+
+                <div class="tool-card">
+                    <div class="tool-icon">📝</div>
+                    <h3>Word Counter</h3>
+                    <button type="button" onclick="countWords()">Open Tool</button>
+                </div>
+
+                <div class="tool-card">
+                    <div class="tool-icon">🌐</div>
+                    <h3>Language Converter</h3>
+                    <button type="button" onclick="convertLanguage()">Open Tool</button>
+                </div>
+
+                <div class="tool-card">
+                    <div class="tool-icon">🔳</div>
+                    <h3>QR Code Generator</h3>
+                    <button type="button" onclick="generateQR()">Open Tool</button>
+                </div>
+
+                <div class="tool-card">
+                    <div class="tool-icon">💱</div>
+                    <h3>Currency Converter</h3>
+                    <button type="button" onclick="convertCurrency()">Open Tool</button>
+                </div>
+
+                <div class="tool-card">
+                    <div class="tool-icon">🎬</div>
+                    <h3>Video Editor</h3>
+                    <button type="button" onclick="editVideo()">Open Tool</button>
+                </div>
+
+                <div class="tool-card">
+                    <div class="tool-icon">🎞️</div>
+                    <h3>Video Converter</h3>
+                    <button type="button" onclick="convertVideo()">Open Tool</button>
+                </div>
+
+                <div class="tool-card">
+                    <div class="tool-icon">💻</div>
+                    <h3>Code Formatter</h3>
+                    <button type="button" onclick="formatCode()">Open Tool</button>
+                </div>
+
+                <div class="tool-card">
+                    <div class="tool-icon">🔍</div>
+                    <h3>SEO Meta Tag Generator</h3>
+                    <button type="button" onclick="generateMeta()">Open Tool</button>
+                </div>
+
+            </div>
+
+            <p id="noResults" hidden>
+                No tools found. Please try another search.
+            </p>
+
+        </section>
+
+        <!-- WORKSPACE -->
+
+        <section id="workspace">
+
+            <h2>Tool Workspace</h2>
+
+            <p>
+                Select any tool above to start using it.
+                Your tool interface will appear here when supported
+                by the website JavaScript.
+            </p>
+
+        </section>
+
+        <!-- PREMIUM -->
+
+        <section id="premium" class="info-section">
+
+            <h2>Premium Membership</h2>
+
+            <p>
+                Advanced features and additional services
+                are planned for future Premium members.
+            </p>
+
+            <button
+                class="action-button"
+                type="button"
+                onclick="alert('Premium membership is coming soon!')"
+            >
+                Premium Coming Soon
+            </button>
+
+        </section>
+
+        <!-- OFFERS -->
+
+        <section id="offers" class="info-section">
+
+            <h2>Special Offers</h2>
+
+            <p>
+                Stay tuned for upcoming offers,
+                new tools and exciting features.
+            </p>
+
+        </section>
+
+        <!-- ADVERTISEMENT -->
+
+        <section id="advertising">
+
+            <h2>Advertisement</h2>
+
+            <p>
+                Advertisement space.
+                Advertising will be enabled after
+                approval and proper setup.
+            </p>
+
+        </section>
+
+        <!-- ABOUT -->
+
+        <section id="about">
+
+            <h2>About World Online Tools</h2>
+
+            <p>
+                World Online Tools is an online platform
+                designed to provide useful tools for
+                people around the world.
+            </p>
+
+            <p>
+                Our goal is to make everyday digital tasks
+                easier through simple and accessible tools.
+            </p>
+
+        </section>
+
+        <!-- CONTACT -->
+
+        <section id="contact">
+
+            <h2>Contact Us</h2>
+
+            <p>
+                Contact information will be published here.
+            </p>
+
+        </section>
+
+        <!-- PRIVACY -->
+
+        <section id="privacy">
+
+            <h2>Privacy Policy</h2>
+
+            <p>
+                We respect the privacy of our visitors.
+                A complete privacy policy explaining
+                data collection, cookies and third-party
+                services will be provided.
+            </p>
+
+        </section>
+
+        <!-- TERMS -->
+
+        <section id="terms">
+
+            <h2>Terms and Conditions</h2>
+
+            <p>
+                By using World Online Tools, visitors
+                agree to use the website responsibly.
+                Complete terms will be published here.
+            </p>
+
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+
+    <footer>
+
+        <p>
+            © 2026 World Online Tools.
+            All Rights Reserved.
+        </p>
+
+        <p>
+            <a href="#about">About</a> |
+            <a href="#contact">Contact</a> |
+            <a href="#privacy">Privacy Policy</a> |
+            <a href="#terms">Terms & Conditions</a>
+        </p>
+
+    </footer>
+
+    <!-- TOOL SEARCH SCRIPT -->
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const searchInput =
+                document.getElementById("toolSearch");
+
+            const toolCards =
+                document.querySelectorAll("#toolsList .tool-card");
+
+            const noResults =
+                document.getElementById("noResults");
+
+            searchInput.addEventListener("input", function () {
+
+                const searchText =
+                    this.value.toLowerCase().trim();
+
+                let visibleCount = 0;
+
+                toolCards.forEach(function (card) {
+
+                    const toolName =
+                        card.textContent.toLowerCase();
+
+                    const match =
+                        toolName.includes(searchText);
+
+                    card.style.display =
+                        match ? "" : "none";
+
+                    if (match) {
+                        visibleCount++;
+                    }
+
+                });
+
+                noResults.hidden = visibleCount !== 0;
+
+            });
+
+        });
+
+    </script>
+
+</body>
 </html>
