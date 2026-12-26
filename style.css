@@ -2,230 +2,252 @@
 
 // 1. Photo Clear
 function clearPhoto() {
-    alert("Photo Clear: This feature is being developed.");
+alert("Photo Clear Online is under development.");
 }
 
 // 2. Image Enhancer
 function enhanceImage() {
-    alert("Image Enhancer: This feature is being developed.");
+alert("Image Enhancer requires an image processing service.");
 }
 
 // 3. Image Compressor
 function compressImage() {
-    const input = document.createElement("input");
-    input.type = "file";
-    input.accept = "image/*";
+const input = document.createElement("input");
+input.type = "file";
+input.accept = "image/*";
 
-    input.onchange = function () {
-        const file = input.files[0];
-        if (!file) return;
+input.onchange = function () {
+    const file = input.files[0];
+    if (!file) return;
 
-        const img = new Image();
-        const imageURL = URL.createObjectURL(file);
+    const imageURL = URL.createObjectURL(file);
+    const img = new Image();
 
-        img.onload = function () {
-            const canvas = document.createElement("canvas");
-            canvas.width = img.width;
-            canvas.height = img.height;
+    img.onload = function () {
+        const canvas = document.createElement("canvas");
+        canvas.width = img.width;
+        canvas.height = img.height;
 
-            canvas.getContext("2d").drawImage(img, 0, 0);
+        canvas.getContext("2d").drawImage(img, 0, 0);
 
-            canvas.toBlob(function (blob) {
-                if (!blob) {
-                    alert("Image compression failed.");
-                    return;
-                }
+        canvas.toBlob(function (blob) {
+            URL.revokeObjectURL(imageURL);
 
-                const link = document.createElement("a");
-                const url = URL.createObjectURL(blob);
+            if (!blob) {
+                alert("Image compression failed.");
+                return;
+            }
 
-                link.href = url;
-                link.download = "compressed-image.jpg";
-                link.click();
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
 
-                URL.revokeObjectURL(url);
-                URL.revokeObjectURL(imageURL);
-            }, "image/jpeg", 0.7);
-        };
+            link.href = url;
+            link.download = "compressed-image.jpg";
+            link.click();
 
-        img.src = imageURL;
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }, "image/jpeg", 0.7);
     };
 
-    input.click();
+    img.onerror = function () {
+        URL.revokeObjectURL(imageURL);
+        alert("Could not open this image.");
+    };
+
+    img.src = imageURL;
+};
+
+input.click();
+
 }
 
 // 4. Background Remover
 function removeBackground() {
-    alert("Background Remover requires an AI service. It is not active yet.");
+alert("Background Remover requires an AI service. It is not active yet.");
 }
 
 // 5. PDF Converter
 function pdfConvert() {
-    alert("PDF Converter is not active yet. A PDF processing library is needed.");
+alert("PDF Converter requires a PDF processing library. It is not active yet.");
 }
 
 // 6. Image Resizer
 function resizeImage() {
-    const input = document.createElement("input");
-    input.type = "file";
-    input.accept = "image/*";
+const input = document.createElement("input");
+input.type = "file";
+input.accept = "image/*";
 
-    input.onchange = function () {
-        const file = input.files[0];
-        if (!file) return;
+input.onchange = function () {
+    const file = input.files[0];
+    if (!file) return;
 
-        const img = new Image();
-        const imageURL = URL.createObjectURL(file);
+    const imageURL = URL.createObjectURL(file);
+    const img = new Image();
 
-        img.onload = function () {
-            const width = Number(prompt("Enter new width:", "500"));
+    img.onload = function () {
+        const width = Number(prompt("Enter new image width:", "500"));
 
-            if (!Number.isFinite(width) || width <= 0) {
-                URL.revokeObjectURL(imageURL);
-                return;
-            }
-
-            const height = Math.round(width * img.height / img.width);
-            const canvas = document.createElement("canvas");
-
-            canvas.width = width;
-            canvas.height = height;
-
-            canvas.getContext("2d").drawImage(img, 0, 0, width, height);
-
-            const link = document.createElement("a");
-            link.href = canvas.toDataURL("image/jpeg", 0.9);
-            link.download = "resized-image.jpg";
-            link.click();
-
+        if (!Number.isFinite(width) || width <= 0) {
             URL.revokeObjectURL(imageURL);
-        };
+            return;
+        }
 
-        img.src = imageURL;
+        const height = Math.round(width * img.height / img.width);
+        const canvas = document.createElement("canvas");
+
+        canvas.width = width;
+        canvas.height = height;
+
+        canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+
+        const link = document.createElement("a");
+        link.href = canvas.toDataURL("image/jpeg", 0.9);
+        link.download = "resized-image.jpg";
+        link.click();
+
+        URL.revokeObjectURL(imageURL);
     };
 
-    input.click();
+    img.onerror = function () {
+        URL.revokeObjectURL(imageURL);
+        alert("Could not open this image.");
+    };
+
+    img.src = imageURL;
+};
+
+input.click();
+
 }
 
 // 7. Word Counter
 function countWords() {
-    const text = prompt("Enter your text:");
-    if (text === null) return;
+const text = prompt("Enter your text:");
+if (text === null) return;
 
-    const words = text.trim()
-        ? text.trim().split(/\s+/).length
-        : 0;
+const words = text.trim()
+    ? text.trim().split(/\s+/).length
+    : 0;
 
-    alert("Words: " + words + "\nCharacters: " + text.length);
+alert("Words: " + words + "\nCharacters: " + text.length);
+
 }
 
 // 8. Language Converter
 function convertLanguage() {
-    const text = prompt("Enter text to translate:");
-    if (!text) return;
+const text = prompt("Enter text to translate:");
+if (!text) return;
 
-    window.open(
-        "https://translate.google.com/?sl=auto&tl=en&text=" +
-        encodeURIComponent(text) + "&op=translate",
-        "_blank"
-    );
+window.open(
+    "https://translate.google.com/?sl=auto&tl=en&text=" +
+    encodeURIComponent(text) + "&op=translate",
+    "_blank"
+);
+
 }
 
 // 9. QR Code Generator
 function generateQR() {
-    const text = prompt("Enter text or website link:");
-    if (!text) return;
+const text = prompt("Enter text or website link:");
+if (!text) return;
 
-    window.open(
-        "https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=" +
-        encodeURIComponent(text),
-        "_blank"
-    );
+window.open(
+    "https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=" +
+    encodeURIComponent(text),
+    "_blank"
+);
+
 }
 
 // 10. Currency Converter
 function convertCurrency() {
-    const amount = Number(prompt("Enter amount in USD:"));
+const amount = Number(prompt("Enter amount in USD:"));
 
-    if (!Number.isFinite(amount) || amount < 0) {
-        alert("Enter a valid amount.");
-        return;
-    }
+if (!Number.isFinite(amount) || amount <= 0) {
+    alert("Please enter a valid amount.");
+    return;
+}
 
-    window.open(
-        "https://www.google.com/search?q=" +
-        encodeURIComponent(amount + " USD to IQD"),
-        "_blank"
-    );
+window.open(
+    "https://www.google.com/search?q=" +
+    encodeURIComponent(amount + " USD to IQD"),
+    "_blank"
+);
+
 }
 
 // 11. Video Editor
 function editVideo() {
-    alert("Video Editor is not active yet.");
+alert("Video Editor requires a video editing service. It is not active yet.");
 }
 
 // 12. Video Converter
 function convertVideo() {
-    alert("Video Converter is not active yet.");
+alert("Video Converter requires a video processing service. It is not active yet.");
 }
 
 // 13. Code Formatter
 function formatCode() {
-    const code = prompt("Paste your code here:");
-    if (code === null || !code.trim()) return;
+const code = prompt("Paste your code here:");
+if (code === null || !code.trim()) return;
 
-    try {
-        const formatted = code
-            .replace(/\r\n/g, "\n")
-            .split("\n")
-            .map(line => line.trim())
-            .join("\n");
+const formatted = code
+    .replace(/\r\n/g, "\n")
+    .split("\n")
+    .map(line => line.trim())
+    .join("\n");
 
-        const workspace = document.getElementById("workspace");
+const workspace = document.getElementById("workspace");
 
-        workspace.innerHTML = `
-            <h2>Formatted Code</h2>
-            <textarea id="formattedCode" rows="12"></textarea>
-            <br>
-            <button onclick="copyFormattedCode()">Copy Code</button>
-        `;
+workspace.innerHTML = `
+    <h2>Formatted Code</h2>
+    <textarea id="formattedCode" rows="12"></textarea>
+    <br>
+    <button onclick="copyFormattedCode()">Copy Code</button>
+`;
 
-        document.getElementById("formattedCode").value = formatted;
+document.getElementById("formattedCode").value = formatted;
 
-    } catch (error) {
-        alert("Could not format this code.");
-    }
 }
 
-// Copy formatted code
+// Copy Formatted Code
 function copyFormattedCode() {
-    const box = document.getElementById("formattedCode");
+const box = document.getElementById("formattedCode");
 
-    box.select();
+box.select();
+
+if (navigator.clipboard && window.isSecureContext) {
     navigator.clipboard.writeText(box.value)
         .then(() => alert("Code copied successfully!"))
         .catch(() => alert("Please copy the selected code manually."));
+} else {
+    alert("Please copy the selected code manually.");
+}
+
 }
 
 // 14. SEO Meta Tag Generator
 function generateMeta() {
-    const title = prompt("Enter website title:");
-    if (title === null) return;
+const title = prompt("Enter website title:");
+if (title === null) return;
 
-    const description = prompt("Enter website description:");
-    if (description === null) return;
+const description = prompt("Enter website description:");
+if (description === null) return;
 
-    const result =
-        "<title>" + title + "</title>\n" +
-        '<meta name="description" content="' +
-        description.replace(/"/g, "&quot;") + '">';
+const result =
+    "<title>" + title + "</title>\n" +
+    '<meta name="description" content="' +
+    description.replace(/"/g, "&quot;") + '">';
 
-    prompt("Copy your SEO Meta Tags:", result);
+prompt("Copy your SEO Meta Tags:", result);
+
 }
 
 // Website Test
 function deployment() {
-    alert("World Online Tools is running!");
+alert("World Online Tools is running successfully!");
 }
 
 console.log("World Online Tools loaded successfully.");
+
+        
