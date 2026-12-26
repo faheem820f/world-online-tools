@@ -3,42 +3,102 @@
 // WORLD ONLINE TOOLS - VIDEO TOOLS
 
 let ffmpegInstance = null;
+let ffmpegLoading = false;
 
-// Load FFmpeg
 async function loadVideoEngine() {
     if (ffmpegInstance) return ffmpegInstance;
 
-    alert("Video engine is loading. Please wait...");
+    if (ffmpegLoading) {
+        while (ffmpegLoading) {
+            await new Promise(resolve => setTimeout(resolve, 300));
+        }
+        if (ffmpegInstance) return ffmpegInstance;
+    }
 
-    const { FFmpeg } = FFmpegWASM;
-    const ffmpeg = new FFmpeg();
+    ffmpegLoading = true;
 
-    const baseURL =
-        "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd";
+    try {
+        if (!window.FFmpegWASM) {
+            throw new Error("FFmpeg library not loaded");
+        }
 
-    await ffmpeg.load({
-        coreURL: baseURL + "/ffmpeg-core.js",
-        wasmURL: baseURL + "/ffmpeg-core.wasm"
-    });
+        const { FFmpeg } = window.FFmpegWASM;
+        const ffmpeg = new FFmpeg();
 
-    ffmpegInstance = ffmpeg;
-    return ffmpeg;
+        const baseURL =
+            "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd";
+
+        async function makeBlobURL(url, type) {
+            const response = await fetch(url);
+            if (!response.ok) throw new Error("Could not load FFmpeg engine");
+            const blob = await response.blob();
+            return URL.createObjectURL(
+                new Blob([blob], { type: type })
+            );
+        }
+
+        alert("Video engine is loading. Please wait...");
+
+        const coreURL = await makeBlobURL(
+            baseURL + "/ffmpeg-core.js",
+            "text/javascript"
+        );
+
+        const wasmURL = await makeBlobURL(
+            baseURL + "/ffmpeg-core.wasm",
+            "application/wasm"
+        );
+
+        await ffmpeg.load({ coreURL, wasmURL });
+
+        ffmpegInstance = ffmpeg;
+        return ffmpeg;
+
+    } finally {
+        ffmpegLoading = false;
+    }
 }
 
-
-// Download processed video
 function downloadVideo(data, filename, type) {
     const blob = new Blob([data], { type });
     const url = URL.createObjectURL(blob);
-
     const link = document.createElement("a");
+
     link.href = url;
     link.download = filename;
+    document.body.appendChild(link);
     link.click();
+    link.remove();
 
-    setTimeout(() => URL.revokeObjectURL(url), 3000);
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 
+async function processVideo(file, command, outputName, mimeType) {
+    const ffmpeg = await loadVideoEngine();
+
+    const inputName = "input-video";
+    const outputFile = "output-file";
+
+    await ffmpeg.writeFile(
+        inputName,
+        new Uint8Array(await file.arrayBuffer())
+    );
+
+    await ffmpeg.exec([
+        "-i", inputName,
+        ...command,
+        outputFile
+    ]);
+
+    const data = await ffmpeg.readFile(outputFile);
+
+    downloadVideo(data, outputName, mimeType);
+
+    await ffmpeg.deleteFile(inputName);
+    await ffmpeg.deleteFile(outputFile);
+
+    alert("Your video is ready!");
+}
 
 // VIDEO CONVERTER
 async function convertVideo() {
@@ -51,61 +111,35 @@ async function convertVideo() {
         if (!file) return;
 
         const format = prompt(
-            "Choose format:\n1 = MP4\n2 = WebM\n3 = AVI"
+            "Choose format:\n1 = MP4\n2 = WebM"
         );
 
-        const formats = {
-            "1": "mp4",
-            "2": "webm",
-            "3": "avi"
-        };
-
-        const output = formats[format];
-
-        if (!output) {
-            alert("Invalid format.");
-            return;
-        }
-
         try {
-            const ffmpeg = await loadVideoEngine();
-
-            await ffmpeg.writeFile(
-                "input-video",
-                new Uint8Array(await file.arrayBuffer())
-            );
-
-            const result = await ffmpeg.exec([
-                "-i", "input-video",
-                "-threads", "1",
-                "output." + output
-            ]);
-
-            if (result !== 0) {
-                throw new Error("Conversion failed");
+            if (format === "1") {
+                await processVideo(
+                    file,
+                    ["-c:v", "libx264", "-preset", "ultrafast", "-c:a", "aac"],
+                    "converted-video.mp4",
+                    "video/mp4"
+                );
+            } else if (format === "2") {
+                await processVideo(
+                    file,
+                    ["-c:v", "libvpx", "-c:a", "libvorbis"],
+                    "converted-video.webm",
+                    "video/webm"
+                );
+            } else {
+                alert("Please choose 1 or 2.");
             }
-
-            const data = await ffmpeg.readFile(
-                "output." + output
-            );
-
-            downloadVideo(
-                data,
-                "converted-video." + output,
-                "video/" + output
-            );
-
-            alert("Video converted successfully!");
-
         } catch (error) {
             console.error(error);
-            alert("Video conversion failed. Try a smaller video.");
+            alert("Conversion failed. Try a smaller video.");
         }
     };
 
     input.click();
 }
-
 
 // VIDEO EDITOR
 async function editVideo() {
@@ -120,77 +154,44 @@ async function editVideo() {
         const choice = prompt(
             "VIDEO EDITOR\n\n" +
             "1 = Compress Video\n" +
-            "2 = Extract Audio\n" +
-            "3 = Mute Video\n"
+            "2 = Extract Audio (M4A)\n" +
+            "3 = Mute Video"
         );
 
-        if (!["1", "2", "3"].includes(choice)) {
-            alert("Invalid option.");
-            return;
-        }
-
         try {
-            const ffmpeg = await loadVideoEngine();
-
-            await ffmpeg.writeFile(
-                "input-video",
-                new Uint8Array(await file.arrayBuffer())
-            );
-
-            let command;
-            let filename;
-            let type;
-
             if (choice === "1") {
-                command = [
-                    "-i", "input-video",
-                    "-vf", "scale=640:-2",
-                    "-c:v", "libx264",
-                    "-preset", "ultrafast",
-                    "-crf", "30",
-                    "-c:a", "aac",
-                    "edited.mp4"
-                ];
-
-                filename = "compressed-video.mp4";
-                type = "video/mp4";
+                await processVideo(
+                    file,
+                    [
+                        "-vf", "scale=640:-2",
+                        "-c:v", "libx264",
+                        "-preset", "ultrafast",
+                        "-crf", "30",
+                        "-c:a", "aac"
+                    ],
+                    "compressed-video.mp4",
+                    "video/mp4"
+                );
 
             } else if (choice === "2") {
-                command = [
-                    "-i", "input-video",
-                    "-vn",
-                    "-c:a", "mp3",
-                    "edited.mp3"
-                ];
+                await processVideo(
+                    file,
+                    ["-vn", "-c:a", "aac"],
+                    "extracted-audio.m4a",
+                    "audio/mp4"
+                );
 
-                filename = "extracted-audio.mp3";
-                type = "audio/mpeg";
+            } else if (choice === "3") {
+                await processVideo(
+                    file,
+                    ["-an", "-c:v", "libx264", "-preset", "ultrafast"],
+                    "muted-video.mp4",
+                    "video/mp4"
+                );
 
             } else {
-                command = [
-                    "-i", "input-video",
-                    "-an",
-                    "-c:v", "copy",
-                    "edited.mp4"
-                ];
-
-                filename = "muted-video.mp4";
-                type = "video/mp4";
+                alert("Please choose 1, 2, or 3.");
             }
-
-            const result = await ffmpeg.exec(command);
-
-            if (result !== 0) {
-                throw new Error("Editing failed");
-            }
-
-            const data = await ffmpeg.readFile(
-                choice === "2" ? "edited.mp3" : "edited.mp4"
-            );
-
-            downloadVideo(data, filename, type);
-
-            alert("Video editing completed!");
 
         } catch (error) {
             console.error(error);
@@ -201,4 +202,4 @@ async function editVideo() {
     input.click();
 }
 
-console.log("Video tools loaded.");
+console.log("World Online Tools video tools loaded.");
