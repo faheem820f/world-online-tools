@@ -1,103 +1,222 @@
+/* =================================
+WORLD ONLINE TOOLS
+PROFESSIONAL WEBSITE DESIGN
+================================= */
+
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
   }
 
-body {
-font-family: Arial, sans-serif;
-background: #f0f4ff;
-color: #222;
-min-height: 100vh;
+:root {
+--primary: #0756d8;
+--dark: #092b60;
+--light: #f3f7ff;
+--white: #ffffff;
+--text: #24324a;
+--shadow: 0 8px 25px rgba(0, 40, 100, 0.09);
 }
 
+body {
+font-family: Arial, sans-serif;
+background: var(--light);
+color: var(--text);
+min-height: 100vh;
+line-height: 1.6;
+}
+
+/* HEADER */
+
 header {
-background: linear-gradient(135deg, #0756d8, #00358c);
+background: linear-gradient(135deg, #0756d8, #001d55);
 color: white;
 text-align: center;
-padding: 35px 15px;
+padding: 55px 15px;
 }
 
 header h1 {
-font-size: 32px;
+font-size: 38px;
+font-weight: 800;
 margin-bottom: 12px;
+letter-spacing: 0.5px;
 }
 
 header p {
-font-size: 16px;
+font-size: 17px;
+opacity: 0.95;
 }
+
+/* MAIN */
 
 main {
 width: 92%;
-max-width: 1100px;
-margin: 30px auto;
+max-width: 1150px;
+margin: 40px auto;
 }
 
+main > h2 {
+text-align: center;
+font-size: 29px;
+color: var(--dark);
+margin-bottom: 8px;
+}
+
+main > p {
+text-align: center;
+color: #687891;
+margin-bottom: 30px;
+}
+
+/* TOOLS GRID */
+
+.tools {
+display: grid;
+grid-template-columns: repeat(3, 1fr);
+gap: 18px;
+margin-top: 30px;
+}
+
+/* TOOL BUTTONS */
+
 button {
-background: #0866e8;
+background: linear-gradient(135deg, #0866e8, #0646ae);
 color: white;
 border: none;
-border-radius: 12px;
-padding: 18px 12px;
-min-height: 65px;
+border-radius: 14px;
+padding: 19px 14px;
+min-height: 75px;
 font-size: 16px;
 font-weight: bold;
 cursor: pointer;
-box-shadow: 0 4px 10px rgba(0, 60, 150, 0.18);
-transition: 0.2s;
+box-shadow: 0 5px 14px rgba(0, 60, 150, 0.15);
+transition: all 0.25s ease;
 }
 
 button:hover {
-background: #004bb5;
-transform: translateY(-2px);
+background: linear-gradient(135deg, #004bb5, #002d75);
+transform: translateY(-4px);
+box-shadow: 0 9px 20px rgba(0, 60, 150, 0.22);
 }
+
+button:active {
+transform: scale(0.97);
+}
+
+/* WORKSPACE */
 
 #workspace {
 background: white;
-padding: 25px;
-margin-top: 25px;
-border-radius: 14px;
-box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
-min-height: 100px;
+padding: 32px 25px;
+margin-top: 35px;
+border-radius: 18px;
+box-shadow: var(--shadow);
+min-height: 120px;
+text-align: center;
 }
 
 #workspace h2 {
-margin-bottom: 15px;
-color: #0756d8;
+margin-bottom: 12px;
+color: var(--primary);
+font-size: 25px;
 }
+
+/* INPUTS */
 
 textarea,
 input,
 select {
 width: 100%;
-padding: 12px;
+padding: 14px;
 margin: 10px 0;
-border: 1px solid #ccc;
-border-radius: 8px;
+border: 1px solid #d5dfed;
+border-radius: 10px;
 font-size: 16px;
+background: white;
+outline: none;
 }
+
+textarea:focus,
+input:focus,
+select:focus {
+border-color: var(--primary);
+box-shadow: 0 0 0 3px rgba(7, 86, 216, 0.1);
+}
+
+/* FOOTER */
 
 footer {
-background: #00358c;
+background: linear-gradient(135deg, #092b60, #001638);
 color: white;
 text-align: center;
-padding: 20px;
-margin-top: 35px;
+padding: 28px 15px;
+margin-top: 50px;
+font-size: 14px;
 }
 
-@media (max-width: 600px) {
+/* LINKS */
+
+a {
+color: var(--primary);
+text-decoration: none;
+}
+
+a:hover {
+text-decoration: underline;
+}
+
+/* RESPONSIVE TABLETS */
+
+@media (max-width: 850px) {
+.tools {
+grid-template-columns: repeat(2, 1fr);
+}
+
 header h1 {
-font-size: 25px;
+    font-size: 32px;
+}
+
+}
+
+/* RESPONSIVE MOBILE */
+
+@media (max-width: 600px) {
+header {
+padding: 38px 15px;
+}
+
+header h1 {
+    font-size: 27px;
+}
+
+header p {
+    font-size: 14px;
 }
 
 main {
     width: 94%;
+    margin: 25px auto;
+}
+
+main > h2 {
+    font-size: 24px;
+}
+
+.tools {
+    grid-template-columns: 1fr;
+    gap: 13px;
 }
 
 button {
     width: 100%;
+    min-height: 65px;
     font-size: 15px;
-    padding: 16px 10px;
+}
+
+#workspace {
+    padding: 22px 15px;
 }
 
 }
+
+/* END */
