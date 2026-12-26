@@ -1,66 +1,133 @@
-<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html><html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>World Online Tools - Free Online Tools</title>
 
-    <title>World Online Tools - Free Online Tools</title>
+<meta name="description" content="Use free online tools for images, PDF, QR codes, currency, text and video.">
+<meta name="keywords" content="Free Online Tools, Image Tools, PDF Converter, QR Code Generator, Video Tools">
 
-    <meta name="description" content="Use free online tools for image editing, PDF conversion, QR codes, currency conversion, text counting and more.">
-    <meta name="keywords" content="Free Online Tools, Image Tools, PDF Converter, QR Code Generator, Currency Converter, Word Counter">
-    <meta name="author" content="World Online Tools">
+<link rel="stylesheet" href="style.css">
 
-    <link rel="stylesheet" href="style.css">
+<!-- PDF Libraries -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
-    <!-- PDF Libraries -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<!-- FFmpeg Library -->
+<script src="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js"></script>
 
-    <!-- FFmpeg Library -->
-    <script src="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js"></script>
+<!-- Website JavaScript -->
+<script src="script.js" defer></script>
+<script src="video-tools.js" defer></script>
 
-    <!-- Website JavaScript -->
-    <script src="script.js" defer></script>
-    <script src="video-tools.js" defer></script>
-</head>
+</head><body><header>
+    <h1>World Online Tools</h1>
+    <p>Free Online Tools for Everyone Around the World</p>
+</header><nav class="site-nav">
+    <a href="#home">Home</a>
+    <a href="#tools">Tools</a>
+    <a href="#premium">Premium</a>
+    <a href="#offers">Offers</a>
+    <a href="#about">About</a>
+</nav><main id="home"><section class="welcome">
+    <h2>Welcome to World Online Tools!</h2>
+    <p>Your all-in-one destination for useful online tools.</p>
+</section>
 
-<body>
+<section id="tools">
+    <h2>Explore Our Tools</h2>
+    <p>Search for the tool you need.</p>
 
-    <header>
-        <h1>World Online Tools</h1>
-        <p>Free Online Tools for Everyone Around the World</p>
-    </header>
+    <input
+        type="search"
+        id="toolSearch"
+        placeholder="Search tools..."
+        aria-label="Search tools"
+    >
 
-    <main>
-        <h2>Professional Online Tools</h2>
-        <p>Select any tool to get started.</p>
+    <div class="tools" id="toolsList">
+        <button onclick="clearPhoto()">Photo Clear Online</button>
+        <button onclick="compressImage()">Image Compressor</button>
+        <button onclick="enhanceImage()">Image Enhancer</button>
+        <button onclick="pdfConvert()">PDF Converter</button>
+        <button onclick="removeBackground()">Photo Background Remover</button>
+        <button onclick="resizeImage()">Image Resizer</button>
+        <button onclick="countWords()">Word Counter</button>
+        <button onclick="convertLanguage()">Language Converter</button>
+        <button onclick="generateQR()">QR Code Generator</button>
+        <button onclick="convertCurrency()">Currency Converter</button>
+        <button onclick="editVideo()">Video Editor</button>
+        <button onclick="convertVideo()">Video Converter</button>
+        <button onclick="formatCode()">Code Formatter</button>
+        <button onclick="generateMeta()">SEO Meta Tag Generator</button>
+    </div>
 
-        <div class="tools">
-            <button onclick="clearPhoto()">Photo Clear Online</button>
-            <button onclick="compressImage()">Image Compressor</button>
-            <button onclick="enhanceImage()">Image Enhancer</button>
-            <button onclick="pdfConvert()">PDF Converter</button>
-            <button onclick="removeBackground()">Photo Background Remover</button>
-            <button onclick="resizeImage()">Image Resizer</button>
-            <button onclick="countWords()">Word Counter</button>
-            <button onclick="convertLanguage()">Language Converter</button>
-            <button onclick="generateQR()">QR Code Generator</button>
-            <button onclick="convertCurrency()">Currency Converter</button>
-            <button onclick="editVideo()">Video Editor</button>
-            <button onclick="convertVideo()">Video Converter</button>
-            <button onclick="formatCode()">Code Formatter</button>
-            <button onclick="generateMeta()">SEO Meta Tag Generator</button>
-        </div>
+    <p id="noResults" hidden>No tools found.</p>
+</section>
 
-        <section id="workspace">
-            <h2>Welcome to World Online Tools!</h2>
-            <p>Your all-in-one destination for free online tools. Simple, fast and easy to use.</p>
-        </section>
-    </main>
+<section id="workspace">
+    <h2>Select a Tool</h2>
+    <p>Your selected tool will work here.</p>
+</section>
 
-    <footer>
-        <p>© 2026 World Online Tools. All Rights Reserved.</p>
-    </footer>
+<section id="premium">
+    <h2>Premium Membership</h2>
+    <p>More advanced features are planned for Premium members.</p>
+    <button type="button" onclick="alert('Premium membership is coming soon!')">
+        Premium Coming Soon
+    </button>
+</section>
 
-</body>
+<section id="offers">
+    <h2>Special Offers</h2>
+    <p>Stay tuned for upcoming offers and new features.</p>
+</section>
+
+<section id="advertising">
+    <h2>Advertisement</h2>
+    <p>Advertisement space. Ads will appear here after approval and setup.</p>
+</section>
+
+<section id="about">
+    <h2>About Us</h2>
+    <p>World Online Tools provides simple and useful online tools for people around the world.</p>
+</section>
+
+<section id="contact">
+    <h2>Contact Us</h2>
+    <p>Contact information will be added soon.</p>
+</section>
+
+<section id="privacy">
+    <h2>Privacy Policy</h2>
+    <p>We aim to respect visitors' privacy. A complete privacy policy will be published before advertising services are enabled.</p>
+</section>
+
+<section id="terms">
+    <h2>Terms & Conditions</h2>
+    <p>Please use this website responsibly. Full terms and conditions will be published soon.</p>
+</section>
+
+</main><footer>
+    <p>© 2026 World Online Tools. All Rights Reserved.</p>
+    <p>
+        <a href="#about">About</a> |
+        <a href="#contact">Contact</a> |
+        <a href="#privacy">Privacy Policy</a> |
+        <a href="#terms">Terms & Conditions</a>
+    </p>
+</footer><script>
+document.getElementById("toolSearch").addEventListener("input", function () {
+    const searchText = this.value.toLowerCase();
+    const buttons = document.querySelectorAll("#toolsList button");
+    let visibleCount = 0;
+
+    buttons.forEach(function (button) {
+        const match = button.textContent.toLowerCase().includes(searchText);
+        button.style.display = match ? "" : "none";
+        if (match) visibleCount++;
+    });
+
+    document.getElementById("noResults").hidden = visibleCount !== 0;
+});
+</script></body>
 </html>
