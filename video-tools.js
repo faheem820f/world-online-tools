@@ -1,43 +1,36 @@
 "use strict";
 
-/* =====================================
-   WORLD ONLINE TOOLS
-   VIDEO TOOLS - CLEAN VERSION
-===================================== */
+/* WORLD ONLINE TOOLS - VIDEO SYSTEM */
 
 let ffmpegInstance = null;
 let ffmpegLoadPromise = null;
+let workerBlobURL = null;
+let coreBlobURL = null;
+let wasmBlobURL = null;
 
-/* 1. LOAD VIDEO ENGINE */
+/* 1. LOAD FFmpeg */
 
 async function loadVideoEngine() {
 
-    if (ffmpegInstance) {
-        return ffmpegInstance;
-    }
-
-    if (ffmpegLoadPromise) {
-        return ffmpegLoadPromise;
-    }
+    if (ffmpegInstance) return ffmpegInstance;
+    if (ffmpegLoadPromise) return ffmpegLoadPromise;
 
     ffmpegLoadPromise = (async function () {
-
-        let coreBlobURL = null;
-        let wasmBlobURL = null;
 
         try {
 
             if (!window.FFmpegWASM ||
                 !window.FFmpegWASM.FFmpeg) {
-                throw new Error(
-                    "FFmpeg library not found. Check index.html."
-                );
+                throw new Error("FFmpeg library not found.");
             }
 
             const FFmpeg = window.FFmpegWASM.FFmpeg;
             const ffmpeg = new FFmpeg();
 
-            const baseURL =
+            const ffmpegBase =
+                "https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd";
+
+            const coreBase =
                 "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd";
 
             async function makeBlobURL(url, type) {
@@ -45,9 +38,7 @@ async function loadVideoEngine() {
                 const response = await fetch(url);
 
                 if (!response.ok) {
-                    throw new Error(
-                        "Could not download FFmpeg files."
-                    );
+                    throw new Error("Could not download: " + url);
                 }
 
                 const data = await response.arrayBuffer();
@@ -57,19 +48,31 @@ async function loadVideoEngine() {
                 );
             }
 
+            /* Load worker from CDN as Blob */
+
+            workerBlobURL = await makeBlobURL(
+                ffmpegBase + "/814.ffmpeg.js",
+                "text/javascript"
+            );
+
+            /* Load FFmpeg core */
+
             coreBlobURL = await makeBlobURL(
-                baseURL + "/ffmpeg-core.js",
+                coreBase + "/ffmpeg-core.js",
                 "text/javascript"
             );
 
             wasmBlobURL = await makeBlobURL(
-                baseURL + "/ffmpeg-core.wasm",
+                coreBase + "/ffmpeg-core.wasm",
                 "application/wasm"
             );
 
             await ffmpeg.load({
+
+                classWorkerURL: workerBlobURL,
                 coreURL: coreBlobURL,
                 wasmURL: wasmBlobURL
+
             });
 
             ffmpegInstance = ffmpeg;
@@ -86,12 +89,19 @@ async function loadVideoEngine() {
 
         } finally {
 
+            if (workerBlobURL) {
+                URL.revokeObjectURL(workerBlobURL);
+                workerBlobURL = null;
+            }
+
             if (coreBlobURL) {
                 URL.revokeObjectURL(coreBlobURL);
+                coreBlobURL = null;
             }
 
             if (wasmBlobURL) {
                 URL.revokeObjectURL(wasmBlobURL);
+                wasmBlobURL = null;
             }
 
             ffmpegLoadPromise = null;
@@ -103,7 +113,7 @@ async function loadVideoEngine() {
 }
 
 
-/* 2. DOWNLOAD FILE */
+/* 2. DOWNLOAD VIDEO */
 
 function downloadVideo(data, filename, mimeType) {
 
@@ -120,9 +130,7 @@ function downloadVideo(data, filename, mimeType) {
     link.download = filename;
 
     document.body.appendChild(link);
-
     link.click();
-
     link.remove();
 
     setTimeout(function () {
@@ -133,19 +141,13 @@ function downloadVideo(data, filename, mimeType) {
 
 /* 3. PROCESS VIDEO */
 
-async function processVideo(
-    file,
-    command,
-    outputName,
-    mimeType
-) {
+async function processVideo(file, command, outputName, mimeType) {
 
     const ffmpeg = await loadVideoEngine();
 
-    const extension =
-        file.name.includes(".")
-            ? file.name.split(".").pop()
-            : "mp4";
+    const extension = file.name.includes(".")
+        ? file.name.split(".").pop().toLowerCase()
+        : "mp4";
 
     const inputName = "input-video." + extension;
 
@@ -153,9 +155,7 @@ async function processVideo(
 
         await ffmpeg.writeFile(
             inputName,
-            new Uint8Array(
-                await file.arrayBuffer()
-            )
+            new Uint8Array(await file.arrayBuffer())
         );
 
         const result = await ffmpeg.exec([
@@ -167,22 +167,16 @@ async function processVideo(
         ]);
 
         if (result !== 0) {
-            throw new Error(
-                "FFmpeg could not process this video."
-            );
+            throw new Error("Video processing failed.");
         }
 
         const data = await ffmpeg.readFile(outputName);
 
         if (!data || data.length === 0) {
-            throw new Error("Output file is empty.");
+            throw new Error("Output video is empty.");
         }
 
-        downloadVideo(
-            data,
-            outputName,
-            mimeType
-        );
+        downloadVideo(data, outputName, mimeType);
 
         alert("Success! Your file is ready.");
 
@@ -190,11 +184,11 @@ async function processVideo(
 
         try {
             await ffmpeg.deleteFile(inputName);
-        } catch (error) {}
+        } catch (e) {}
 
         try {
             await ffmpeg.deleteFile(outputName);
-        } catch (error) {}
+        } catch (e) {}
 
     }
 }
@@ -206,14 +200,11 @@ function showVideoError(error, toolName) {
 
     console.error(toolName, error);
 
-    const message =
-        error && error.message
-            ? error.message
-            : String(error);
+    const message = error && error.message
+        ? error.message
+        : String(error);
 
-    alert(
-        toolName + " failed.\n\n" + message
-    );
+    alert(toolName + " failed.\n\n" + message);
 }
 
 
@@ -378,6 +369,6 @@ async function editVideo() {
 
 /* 7. READY */
 
-console.log(
-    "World Online Tools Video System Ready."
-);
+console.log("World Online Tools Video System Ready.");
+
+        
