@@ -1,10 +1,11 @@
 "use strict";
 
-// WORLD ONLINE TOOLS - VIDEO TOOLS
+/* WORLD ONLINE TOOLS - VIDEO TOOLS */
 
 let ffmpegInstance = null;
 let ffmpegLoading = false;
 
+/* 1. Load FFmpeg */
 async function loadVideoEngine() {
     if (ffmpegInstance) return ffmpegInstance;
 
@@ -12,6 +13,7 @@ async function loadVideoEngine() {
         while (ffmpegLoading) {
             await new Promise(resolve => setTimeout(resolve, 300));
         }
+
         if (ffmpegInstance) return ffmpegInstance;
     }
 
@@ -19,7 +21,7 @@ async function loadVideoEngine() {
 
     try {
         if (!window.FFmpegWASM) {
-            throw new Error("FFmpeg library not loaded");
+            throw new Error("FFmpeg library is not loaded.");
         }
 
         const { FFmpeg } = window.FFmpegWASM;
@@ -30,10 +32,15 @@ async function loadVideoEngine() {
 
         async function makeBlobURL(url, type) {
             const response = await fetch(url);
-            if (!response.ok) throw new Error("Could not load FFmpeg engine");
+
+            if (!response.ok) {
+                throw new Error("Unable to download FFmpeg engine.");
+            }
+
             const blob = await response.blob();
+
             return URL.createObjectURL(
-                new Blob([blob], { type: type })
+                new Blob([blob], { type })
             );
         }
 
@@ -49,16 +56,24 @@ async function loadVideoEngine() {
             "application/wasm"
         );
 
-        await ffmpeg.load({ coreURL, wasmURL });
+        await ffmpeg.load({
+            coreURL,
+            wasmURL
+        });
 
         ffmpegInstance = ffmpeg;
         return ffmpeg;
+
+    } catch (error) {
+        console.error("FFmpeg loading error:", error);
+        throw error;
 
     } finally {
         ffmpegLoading = false;
     }
 }
 
+/* 2. Download Video */
 function downloadVideo(data, filename, type) {
     const blob = new Blob([data], { type });
     const url = URL.createObjectURL(blob);
@@ -66,89 +81,118 @@ function downloadVideo(data, filename, type) {
 
     link.href = url;
     link.download = filename;
+
     document.body.appendChild(link);
     link.click();
     link.remove();
 
-    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 
+/* 3. Process Video */
 async function processVideo(file, command, outputName, mimeType) {
     const ffmpeg = await loadVideoEngine();
 
     const inputName = "input-video";
     const outputFile = "output-file";
 
-    await ffmpeg.writeFile(
-        inputName,
-        new Uint8Array(await file.arrayBuffer())
-    );
+    try {
+        await ffmpeg.writeFile(
+            inputName,
+            new Uint8Array(await file.arrayBuffer())
+        );
 
-    await ffmpeg.exec([
-        "-i", inputName,
-        ...command,
-        outputFile
-    ]);
+        await ffmpeg.exec([
+            "-i",
+            inputName,
+            ...command,
+            outputFile
+        ]);
 
-    const data = await ffmpeg.readFile(outputFile);
+        const data = await ffmpeg.readFile(outputFile);
 
-    downloadVideo(data, outputName, mimeType);
+        downloadVideo(data, outputName, mimeType);
 
-    await ffmpeg.deleteFile(inputName);
-    await ffmpeg.deleteFile(outputFile);
+        alert("Your video is ready!");
 
-    alert("Your video is ready!");
+    } finally {
+        try {
+            await ffmpeg.deleteFile(inputName);
+        } catch (error) {
+            console.warn(error);
+        }
+
+        try {
+            await ffmpeg.deleteFile(outputFile);
+        } catch (error) {
+            console.warn(error);
+        }
+    }
 }
 
-// VIDEO CONVERTER
+/* 4. Video Converter */
 async function convertVideo() {
     const input = document.createElement("input");
     input.type = "file";
     input.accept = "video/*";
 
     input.onchange = async function () {
-        const file = input.files[0];
+        const file = input.files && input.files[0];
         if (!file) return;
 
         const format = prompt(
             "Choose format:\n1 = MP4\n2 = WebM"
         );
 
+        if (format !== "1" && format !== "2") {
+            alert("Please choose 1 or 2.");
+            return;
+        }
+
         try {
             if (format === "1") {
                 await processVideo(
                     file,
-                    ["-c:v", "libx264", "-preset", "ultrafast", "-c:a", "aac"],
+                    [
+                        "-c:v", "libx264",
+                        "-preset", "ultrafast",
+                        "-c:a", "aac"
+                    ],
                     "converted-video.mp4",
                     "video/mp4"
                 );
-            } else if (format === "2") {
+
+            } else {
                 await processVideo(
                     file,
-                    ["-c:v", "libvpx", "-c:a", "libvorbis"],
+                    [
+                        "-c:v", "libvpx",
+                        "-c:a", "libvorbis"
+                    ],
                     "converted-video.webm",
                     "video/webm"
                 );
-            } else {
-                alert("Please choose 1 or 2.");
             }
+
         } catch (error) {
             console.error(error);
-            alert("Conversion failed. Try a smaller video.");
+            alert(
+                "Video conversion failed. Try a smaller video or check your internet."
+            );
         }
     };
 
     input.click();
 }
 
-// VIDEO EDITOR
+/* 5. Video Editor */
 async function editVideo() {
     const input = document.createElement("input");
     input.type = "file";
     input.accept = "video/*";
 
     input.onchange = async function () {
-        const file = input.files[0];
+        const file = input.files && input.files[0];
         if (!file) return;
 
         const choice = prompt(
@@ -157,6 +201,11 @@ async function editVideo() {
             "2 = Extract Audio (M4A)\n" +
             "3 = Mute Video"
         );
+
+        if (!["1", "2", "3"].includes(choice)) {
+            alert("Please choose 1, 2, or 3.");
+            return;
+        }
 
         try {
             if (choice === "1") {
@@ -176,30 +225,37 @@ async function editVideo() {
             } else if (choice === "2") {
                 await processVideo(
                     file,
-                    ["-vn", "-c:a", "aac"],
+                    [
+                        "-vn",
+                        "-c:a", "aac"
+                    ],
                     "extracted-audio.m4a",
                     "audio/mp4"
                 );
 
-            } else if (choice === "3") {
+            } else {
                 await processVideo(
                     file,
-                    ["-an", "-c:v", "libx264", "-preset", "ultrafast"],
+                    [
+                        "-an",
+                        "-c:v", "libx264",
+                        "-preset", "ultrafast"
+                    ],
                     "muted-video.mp4",
                     "video/mp4"
                 );
-
-            } else {
-                alert("Please choose 1, 2, or 3.");
             }
 
         } catch (error) {
             console.error(error);
-            alert("Video editing failed. Try a smaller video.");
+            alert(
+                "Video editing failed. Try a smaller video or check your internet."
+            );
         }
     };
 
     input.click();
 }
 
-console.log("World Online Tools video tools loaded.");
+/* Website Ready */
+console.log("World Online Tools video tools loaded successfully.");
