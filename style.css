@@ -1,103 +1,231 @@
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-  }
+"use strict";
 
-body {
-font-family: Arial, sans-serif;
-background: #f1f5f9;
-color: #1e293b;
-text-align: center;
-line-height: 1.6;
+// 1. Photo Clear
+function clearPhoto() {
+    alert("Photo Clear: This feature is being developed.");
 }
 
-header {
-background: #123b78;
-color: white;
-padding: 35px 15px;
+// 2. Image Enhancer
+function enhanceImage() {
+    alert("Image Enhancer: This feature is being developed.");
 }
 
-header h1 {
-font-size: 34px;
-margin-bottom: 10px;
+// 3. Image Compressor
+function compressImage() {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = "image/*";
+
+    input.onchange = function () {
+        const file = input.files[0];
+        if (!file) return;
+
+        const img = new Image();
+        const imageURL = URL.createObjectURL(file);
+
+        img.onload = function () {
+            const canvas = document.createElement("canvas");
+            canvas.width = img.width;
+            canvas.height = img.height;
+
+            canvas.getContext("2d").drawImage(img, 0, 0);
+
+            canvas.toBlob(function (blob) {
+                if (!blob) {
+                    alert("Image compression failed.");
+                    return;
+                }
+
+                const link = document.createElement("a");
+                const url = URL.createObjectURL(blob);
+
+                link.href = url;
+                link.download = "compressed-image.jpg";
+                link.click();
+
+                URL.revokeObjectURL(url);
+                URL.revokeObjectURL(imageURL);
+            }, "image/jpeg", 0.7);
+        };
+
+        img.src = imageURL;
+    };
+
+    input.click();
 }
 
-header p {
-font-size: 17px;
+// 4. Background Remover
+function removeBackground() {
+    alert("Background Remover requires an AI service. It is not active yet.");
 }
 
-.tools {
-display: grid;
-grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-gap: 18px;
-max-width: 1100px;
-margin: 35px auto;
-padding: 15px;
+// 5. PDF Converter
+function pdfConvert() {
+    alert("PDF Converter is not active yet. A PDF processing library is needed.");
 }
 
-button {
-background: #1764c0;
-color: white;
-border: none;
-border-radius: 10px;
-padding: 17px 12px;
-font-size: 16px;
-font-weight: bold;
-cursor: pointer;
-transition: 0.3s;
+// 6. Image Resizer
+function resizeImage() {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = "image/*";
+
+    input.onchange = function () {
+        const file = input.files[0];
+        if (!file) return;
+
+        const img = new Image();
+        const imageURL = URL.createObjectURL(file);
+
+        img.onload = function () {
+            const width = Number(prompt("Enter new width:", "500"));
+
+            if (!Number.isFinite(width) || width <= 0) {
+                URL.revokeObjectURL(imageURL);
+                return;
+            }
+
+            const height = Math.round(width * img.height / img.width);
+            const canvas = document.createElement("canvas");
+
+            canvas.width = width;
+            canvas.height = height;
+
+            canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+
+            const link = document.createElement("a");
+            link.href = canvas.toDataURL("image/jpeg", 0.9);
+            link.download = "resized-image.jpg";
+            link.click();
+
+            URL.revokeObjectURL(imageURL);
+        };
+
+        img.src = imageURL;
+    };
+
+    input.click();
 }
 
-button:hover {
-background: #0d3d80;
-transform: translateY(-3px);
+// 7. Word Counter
+function countWords() {
+    const text = prompt("Enter your text:");
+    if (text === null) return;
+
+    const words = text.trim()
+        ? text.trim().split(/\s+/).length
+        : 0;
+
+    alert("Words: " + words + "\nCharacters: " + text.length);
 }
 
-button:active {
-transform: scale(0.97);
+// 8. Language Converter
+function convertLanguage() {
+    const text = prompt("Enter text to translate:");
+    if (!text) return;
+
+    window.open(
+        "https://translate.google.com/?sl=auto&tl=en&text=" +
+        encodeURIComponent(text) + "&op=translate",
+        "_blank"
+    );
 }
 
-#workspace {
-background: white;
-max-width: 850px;
-margin: 25px auto;
-padding: 30px 20px;
-border-radius: 12px;
-box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+// 9. QR Code Generator
+function generateQR() {
+    const text = prompt("Enter text or website link:");
+    if (!text) return;
+
+    window.open(
+        "https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=" +
+        encodeURIComponent(text),
+        "_blank"
+    );
 }
 
-input,
-textarea,
-select {
-width: 90%;
-max-width: 500px;
-padding: 12px;
-margin: 12px;
-border: 1px solid #cbd5e1;
-border-radius: 7px;
-font-size: 16px;
+// 10. Currency Converter
+function convertCurrency() {
+    const amount = Number(prompt("Enter amount in USD:"));
+
+    if (!Number.isFinite(amount) || amount < 0) {
+        alert("Enter a valid amount.");
+        return;
+    }
+
+    window.open(
+        "https://www.google.com/search?q=" +
+        encodeURIComponent(amount + " USD to IQD"),
+        "_blank"
+    );
 }
 
-footer {
-background: #123b78;
-color: white;
-padding: 20px;
-margin-top: 40px;
+// 11. Video Editor
+function editVideo() {
+    alert("Video Editor is not active yet.");
 }
 
-@media (max-width: 600px) {
-header h1 {
-font-size: 26px;
+// 12. Video Converter
+function convertVideo() {
+    alert("Video Converter is not active yet.");
 }
 
-.tools {
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
+// 13. Code Formatter
+function formatCode() {
+    const code = prompt("Paste your code here:");
+    if (code === null || !code.trim()) return;
+
+    try {
+        const formatted = code
+            .replace(/\r\n/g, "\n")
+            .split("\n")
+            .map(line => line.trim())
+            .join("\n");
+
+        const workspace = document.getElementById("workspace");
+
+        workspace.innerHTML = `
+            <h2>Formatted Code</h2>
+            <textarea id="formattedCode" rows="12"></textarea>
+            <br>
+            <button onclick="copyFormattedCode()">Copy Code</button>
+        `;
+
+        document.getElementById("formattedCode").value = formatted;
+
+    } catch (error) {
+        alert("Could not format this code.");
+    }
 }
 
-button {
-    font-size: 14px;
-    padding: 14px 8px;
+// Copy formatted code
+function copyFormattedCode() {
+    const box = document.getElementById("formattedCode");
+
+    box.select();
+    navigator.clipboard.writeText(box.value)
+        .then(() => alert("Code copied successfully!"))
+        .catch(() => alert("Please copy the selected code manually."));
 }
 
+// 14. SEO Meta Tag Generator
+function generateMeta() {
+    const title = prompt("Enter website title:");
+    if (title === null) return;
+
+    const description = prompt("Enter website description:");
+    if (description === null) return;
+
+    const result =
+        "<title>" + title + "</title>\n" +
+        '<meta name="description" content="' +
+        description.replace(/"/g, "&quot;") + '">';
+
+    prompt("Copy your SEO Meta Tags:", result);
 }
+
+// Website Test
+function deployment() {
+    alert("World Online Tools is running!");
+}
+
+console.log("World Online Tools loaded successfully.");
