@@ -1,111 +1,53 @@
 <!DOCTYPE html><html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>World Online Tools</title>
-<style>
-body {
-    font-family: Arial, sans-serif;
-    background: #f2f5fa;
-    text-align: center;
-    padding: 20px;
-}
-h1 { color: #174ea6; }
-.tools {
-    display: grid;
-    grid-template-columns: repeat(auto-fit,minmax(200px,1fr));
-    gap: 12px;
-    max-width: 900px;
-    margin: 25px auto;
-}
-button {
-    padding: 15px;
-    border: none;
-    border-radius: 8px;
-    background: #174ea6;
-    color: white;
-    font-size: 16px;
-    cursor: pointer;
-}
-button:hover { background: #0b3475; }
-#workspace {
-    max-width: 700px;
-    margin: 20px auto;
-    padding: 20px;
-    background: white;
-    border-radius: 10px;
-}
-input, textarea {
-    padding: 10px;
-    margin: 10px;
-    max-width: 90%;
-}
-</style>
-</head>
-<body><h1>World Online Tools</h1>
-<p>Welcome! Free online tools for everyone.</p><div class="tools">
-<button onclick="openTool('clearPhoto')">Photo Clear Online</button>
-<button onclick="openTool('compressImage')">Image Compressor</button>
-<button onclick="openTool('enhanceImage')">Image Enhancer</button>
-<button onclick="openTool('pdfConvert')">PDF Converter</button>
-<button onclick="openTool('removeBackground')">Photo Background Remover</button>
-<button onclick="openTool('resizeImage')">Image Resizer</button>
-<button onclick="openTool('countWords')">Word Counter</button>
-<button onclick="openTool('convertLanguage')">Language Converter</button>
-<button onclick="openTool('generateQR')">QR Code Generator</button>
-<button onclick="openTool('convertCurrency')">Currency Converter</button>
-<button onclick="openTool('editVideo')">Video Editor</button>
-<button onclick="openTool('convertVideo')">Video Converter</button>
-<button onclick="openTool('formatCode')">Code Formatter</button>
-<button onclick="openTool('generateMeta')">SEO Meta Tag Generator</button>
-</div><div id="workspace">
-<h2>Select a Tool</h2>
-<p>Click any tool above to get started.</p>
-</div><script>
-function openTool(tool) {
-    const box = document.getElementById("workspace");
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>World Online Tools - Free Online Tools</title>
+    <meta name="description" content="Free online image, PDF, text, QR code and other useful tools.">
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head><body><header>
+    <h1>World Online Tools</h1>
+    <p>Free Online Tools for Everyone Around the World</p>
+</header><main>
+    <h2>Professional Online Tools</h2><div class="tools">
 
-    if (tool === "countWords") {
-        box.innerHTML = `
-        <h2>Word Counter</h2>
-        <textarea id="words" rows="6" placeholder="Write your text here"></textarea>    <p id="result">Words: 0</p>
-    <button onclick="countWords()">Count Words</button>`;
-}
-else if (tool === "resizeImage" || tool === "compressImage") {
-    box.innerHTML = `
-    <h2>Image Tool</h2>
-    <input type="file" id="imageFile" accept="image/*">
-    <p>Choose an image to continue.</p>`;
-}
-else if (tool === "generateMeta") {
-    box.innerHTML = `
-    <h2>SEO Meta Tag Generator</h2>
-    <input id="metaTitle" placeholder="Website title">
-    <input id="metaDesc" placeholder="Website description">
-    <button onclick="makeMeta()">Generate</button>
-    <textarea id="metaResult" rows="5"></textarea>`;
-}
-else {
-    box.innerHTML = `
-    <h2>Coming Soon</h2>
-    <p>This tool needs its own working code or service.</p>`;
-}
+    <button onclick="clearPhoto()">Photo Clear Online</button>
 
-}
+    <button onclick="compressImage()">Image Compressor</button>
 
-function countWords() {
-const text = document.getElementById("words").value.trim();
-const count = text ? text.split(/\s+/).length : 0;
-document.getElementById("result").innerText = "Words: " + count;
-}
+    <button onclick="enhanceImage()">Image Enhancer</button>
 
-function makeMeta() {
-const title = document.getElementById("metaTitle").value;
-const desc = document.getElementById("metaDesc").value;
-document.getElementById("metaResult").value =
-'<title>' + title + '</title>\n<meta name="description" content="' + desc + '">';
-}
-</script>
+    <button onclick="pdfConvert()">PDF Converter</button>
 
-</body>
+    <button onclick="removeBackground()">Photo Background Remover</button>
+
+    <button onclick="resizeImage()">Image Resizer</button>
+
+    <button onclick="countWords()">Word Counter</button>
+
+    <button onclick="convertLanguage()">Language Converter</button>
+
+    <button onclick="generateQR()">QR Code Generator</button>
+
+    <button onclick="convertCurrency()">Currency Converter</button>
+
+    <button onclick="editVideo()">Video Editor</button>
+
+    <button onclick="convertVideo()">Video Converter</button>
+
+    <button onclick="formatCode()">Code Formatter</button>
+
+    <button onclick="generateMeta()">SEO Meta Tag Generator</button>
+
+</div>
+
+<section id="workspace">
+    <h2>Welcome!</h2>
+    <p>Select any tool above to get started.</p>
+</section>
+
+</main><footer>
+    <p>© 2026 World Online Tools. All Rights Reserved.</p>
+</footer></body>
 </html>
