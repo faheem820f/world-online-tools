@@ -2,7 +2,7 @@
 
 // =====================================
 // WORLD ONLINE TOOLS
-// Main JavaScript File
+// COMPLETE MAIN JAVASCRIPT
 // =====================================
 
 
@@ -19,7 +19,7 @@ function downloadBlob(blob, filename) {
     link.click();
     link.remove();
 
-    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    setTimeout(() => URL.revokeObjectURL(url), 3000);
 }
 
 
@@ -33,7 +33,6 @@ function processImage(enhance = false) {
 
     input.onchange = function () {
         const file = input.files[0];
-
         if (!file) return;
 
         const img = new Image();
@@ -54,20 +53,18 @@ function processImage(enhance = false) {
             ctx.drawImage(img, 0, 0);
 
             canvas.toBlob(function (blob) {
-                if (!blob) {
+                if (blob) {
+                    downloadBlob(
+                        blob,
+                        enhance ? "enhanced-image.jpg" : "clear-photo.jpg"
+                    );
+
+                    alert("Image processed successfully!");
+                } else {
                     alert("Image processing failed.");
-                    URL.revokeObjectURL(url);
-                    return;
                 }
 
-                downloadBlob(
-                    blob,
-                    enhance ? "enhanced-image.jpg" : "clear-photo.jpg"
-                );
-
                 URL.revokeObjectURL(url);
-
-                alert("Image processed successfully!");
 
             }, "image/jpeg", 0.92);
         };
@@ -104,7 +101,6 @@ function compressImage() {
 
     input.onchange = function () {
         const file = input.files[0];
-
         if (!file) return;
 
         const img = new Image();
@@ -119,19 +115,21 @@ function compressImage() {
             canvas.getContext("2d").drawImage(img, 0, 0);
 
             canvas.toBlob(function (blob) {
-                if (!blob) {
+                if (blob) {
+                    downloadBlob(blob, "compressed-image.jpg");
+                    alert("Image compressed successfully!");
+                } else {
                     alert("Compression failed.");
-                    URL.revokeObjectURL(url);
-                    return;
                 }
-
-                downloadBlob(blob, "compressed-image.jpg");
-
-                alert("Image compressed successfully!");
 
                 URL.revokeObjectURL(url);
 
             }, "image/jpeg", 0.7);
+        };
+
+        img.onerror = function () {
+            alert("Could not open image.");
+            URL.revokeObjectURL(url);
         };
 
         img.src = url;
@@ -151,14 +149,15 @@ function resizeImage() {
 
     input.onchange = function () {
         const file = input.files[0];
-
         if (!file) return;
 
         const img = new Image();
         const url = URL.createObjectURL(file);
 
         img.onload = function () {
-            const width = Number(prompt("Enter new width:", "500"));
+            const width = Number(
+                prompt("Enter new width:", "500")
+            );
 
             if (!Number.isFinite(width) || width <= 0) {
                 URL.revokeObjectURL(url);
@@ -175,16 +174,13 @@ function resizeImage() {
             canvas.height = height;
 
             canvas.getContext("2d").drawImage(
-                img,
-                0,
-                0,
-                width,
-                height
+                img, 0, 0, width, height
             );
 
             canvas.toBlob(function (blob) {
                 if (blob) {
                     downloadBlob(blob, "resized-image.jpg");
+                    alert("Image resized successfully!");
                 }
 
                 URL.revokeObjectURL(url);
@@ -250,7 +246,9 @@ function generateQR() {
 // 8. CURRENCY CONVERTER
 
 function convertCurrency() {
-    const amount = Number(prompt("Enter amount in USD:"));
+    const amount = Number(
+        prompt("Enter amount in USD:")
+    );
 
     if (!Number.isFinite(amount) || amount < 0) {
         alert("Enter a valid amount.");
@@ -285,7 +283,7 @@ function pdfConvert() {
 }
 
 
-// READ IMAGE FILE
+// 10. READ IMAGE FILE
 
 function readImageFile(file) {
     return new Promise((resolve, reject) => {
@@ -299,11 +297,11 @@ function readImageFile(file) {
 }
 
 
-// 10. IMAGES TO PDF
+// 11. IMAGES TO PDF
 
 function imagesToPDF() {
     if (!window.jspdf || !window.jspdf.jsPDF) {
-        alert("PDF library is not loaded. Refresh the website.");
+        alert("PDF library is not loaded. Refresh website.");
         return;
     }
 
@@ -320,7 +318,6 @@ function imagesToPDF() {
 
         try {
             const { jsPDF } = window.jspdf;
-
             const pdf = new jsPDF();
 
             for (let i = 0; i < files.length; i++) {
@@ -334,9 +331,7 @@ function imagesToPDF() {
                     img.src = data;
                 });
 
-                if (i > 0) {
-                    pdf.addPage();
-                }
+                if (i > 0) pdf.addPage();
 
                 const pageWidth = pdf.internal.pageSize.getWidth();
                 const pageHeight = pdf.internal.pageSize.getHeight();
@@ -365,11 +360,11 @@ function imagesToPDF() {
 
             pdf.save("converted-images.pdf");
 
-            alert("Your PDF has been created successfully!");
+            alert("PDF created successfully!");
 
         } catch (error) {
-            alert("Could not create PDF.");
             console.error(error);
+            alert("Could not create PDF.");
         }
     };
 
@@ -377,11 +372,11 @@ function imagesToPDF() {
 }
 
 
-// 11. PDF TO IMAGES
+// 12. PDF TO IMAGES
 
 function pdfToImages() {
     if (!window.pdfjsLib) {
-        alert("PDF library is not loaded. Refresh the website.");
+        alert("PDF library is not loaded. Refresh website.");
         return;
     }
 
@@ -443,8 +438,8 @@ function pdfToImages() {
             alert("PDF pages converted successfully!");
 
         } catch (error) {
-            alert("PDF conversion failed.");
             console.error(error);
+            alert("PDF conversion failed.");
         }
     };
 
@@ -452,37 +447,60 @@ function pdfToImages() {
 }
 
 
-// 12. BACKGROUND REMOVER
+// 13. AI BACKGROUND REMOVER
 
-function removeBackground() {
-    alert(
-        "Background Remover requires an AI image processing API. " +
-        "Please connect an API to activate this tool."
-    );
+async function removeBackground() {
+    const input = document.createElement("input");
+
+    input.type = "file";
+    input.accept = "image/*";
+
+    input.onchange = async function () {
+        const file = input.files[0];
+
+        if (!file) return;
+
+        try {
+            alert(
+                "AI Background Remover is loading. " +
+                "First use may take some time."
+            );
+
+            const module = await import(
+                "https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm"
+            );
+
+            const removeAI = module.default;
+
+            if (typeof removeAI !== "function") {
+                throw new Error("AI library could not load.");
+            }
+
+            const result = await removeAI(file);
+
+            downloadBlob(
+                result,
+                "background-removed.png"
+            );
+
+            alert("Background removed successfully!");
+
+        } catch (error) {
+            console.error(error);
+
+            alert(
+                "Background removal failed. " +
+                "Please check your internet connection " +
+                "and try again."
+            );
+        }
+    };
+
+    input.click();
 }
 
 
-// 13. VIDEO EDITOR
-
-function editVideo() {
-    alert(
-        "Video Editor requires a video processing service. " +
-        "The service is not connected yet."
-    );
-}
-
-
-// 14. VIDEO CONVERTER
-
-function convertVideo() {
-    alert(
-        "Video Converter requires a video processing service. " +
-        "The service is not connected yet."
-    );
-}
-
-
-// 15. CODE FORMATTER
+// 14. CODE FORMATTER
 
 function formatCode() {
     const code = prompt("Paste your code:");
@@ -498,7 +516,7 @@ function formatCode() {
 }
 
 
-// 16. SEO META TAG GENERATOR
+// 15. SEO META TAG GENERATOR
 
 function generateMeta() {
     const title = prompt("Enter website title:");
@@ -519,7 +537,7 @@ function generateMeta() {
 }
 
 
-// 17. DEPLOYMENT TEST
+// 16. DEPLOYMENT TEST
 
 function deployment() {
     alert("World Online Tools is running!");
