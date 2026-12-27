@@ -1,649 +1,934 @@
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
+<!DOCTYPE html><html lang="en"><head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>World Online Tools - Free Online Tools</title>
 
-    <title>World Online Tools - Free Online Tools</title>
+<meta name="description" content="Use free online tools for image editing, image compression, PDF conversion, QR codes, video, text, currency, SEO and AI chat.">
+<meta name="keywords" content="Free Online Tools, Image Compressor, Photo Enhancer, PDF Converter, QR Code Generator, Video Converter, Word Counter, AI Assistant">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#0756d8">
 
-    <meta name="description" content="Use free online tools for image editing, image compression, PDF conversion, QR codes, video, text, currency and SEO.">
-    <meta name="keywords" content="Free Online Tools, Image Compressor, Photo Enhancer, PDF Converter, QR Code Generator, Video Converter, Word Counter">
-    <meta name="robots" content="index, follow">
-    <meta name="theme-color" content="#0756d8">
+<link rel="stylesheet" href="style.css">
 
-    <link rel="stylesheet" href="style.css">
+<!-- PDF Libraries -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
-    <!-- PDF Libraries -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<!-- FFmpeg Library -->
+<script src="ffmpeg/ffmpeg.js"></script>
 
-    <!-- FFmpeg Library - Local Files -->
-    <script src="ffmpeg/ffmpeg.js"></script>
+<!-- Main JavaScript Files -->
+<script src="script.js" defer></script>
+<script src="video-tools.js" defer></script>
 
-    <!-- Main JavaScript Files -->
-    <script src="script.js" defer></script>
-    <script src="video-tools.js" defer></script>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
 
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+    html {
+        scroll-behavior: smooth;
+    }
 
-        html {
-            scroll-behavior: smooth;
-        }
+    body {
+        font-family: Arial, sans-serif;
+        background: #f4f7fc;
+        color: #202b3c;
+        line-height: 1.6;
+    }
 
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f7fc;
-            color: #202b3c;
-            line-height: 1.6;
-        }
+    a {
+        text-decoration: none;
+    }
 
-        a {
-            text-decoration: none;
-        }
+    button,
+    input,
+    textarea {
+        font: inherit;
+    }
 
-        button,
-        input {
-            font: inherit;
-        }
+    button {
+        cursor: pointer;
+    }
 
-        button {
-            cursor: pointer;
-        }
+    header {
+        background: linear-gradient(135deg, #0756d8, #00358c);
+        color: white;
+        text-align: center;
+        padding: 45px 15px;
+    }
 
-        /* HEADER */
+    header h1 {
+        font-size: clamp(28px, 5vw, 44px);
+        margin-bottom: 10px;
+    }
 
-        header {
-            background: linear-gradient(135deg, #0756d8, #00358c);
-            color: white;
-            text-align: center;
-            padding: 45px 15px;
-        }
+    header p {
+        font-size: 16px;
+        opacity: 0.95;
+    }
 
-        header h1 {
-            font-size: clamp(28px, 5vw, 44px);
-            margin-bottom: 10px;
-        }
+    .site-nav {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 15px;
+        background: #ffffff;
+        box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+    }
 
-        header p {
-            font-size: 16px;
-            opacity: 0.95;
-        }
+    .site-nav a {
+        color: #174b9c;
+        font-weight: bold;
+        padding: 9px 14px;
+        border-radius: 7px;
+        transition: 0.2s;
+    }
 
-        /* NAVIGATION */
+    .site-nav a:hover {
+        background: #e8f0ff;
+        color: #0756d8;
+    }
 
-        .site-nav {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-            padding: 15px;
-            background: #ffffff;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
+    main {
+        width: 100%;
+        max-width: 1200px;
+        margin: auto;
+        padding: 25px 18px;
+    }
 
-        .site-nav a {
-            color: #174b9c;
-            font-weight: bold;
-            padding: 9px 14px;
-            border-radius: 7px;
-            transition: 0.2s;
-        }
+    section {
+        background: #ffffff;
+        padding: 30px;
+        margin-bottom: 25px;
+        border-radius: 14px;
+        box-shadow: 0 4px 18px rgba(0,0,0,0.045);
+        scroll-margin-top: 90px;
+    }
 
-        .site-nav a:hover {
-            background: #e8f0ff;
-            color: #0756d8;
-        }
+    section h2 {
+        font-size: 25px;
+        color: #0756d8;
+        margin-bottom: 12px;
+    }
 
-        /* MAIN */
+    section p {
+        color: #596579;
+        margin-bottom: 12px;
+    }
 
-        main {
-            width: 100%;
-            max-width: 1200px;
-            margin: auto;
-            padding: 25px 18px;
+    .welcome {
+        text-align: center;
+        padding: 50px 25px;
+        background: linear-gradient(135deg, #e8f1ff, #ffffff);
+    }
+
+    .welcome h2 {
+        font-size: clamp(25px, 4vw, 36px);
+    }
+
+    .welcome p {
+        font-size: 17px;
+    }
+
+    /* FAHEEM AI CHAT */
+
+    #faheemAI {
+        background: linear-gradient(145deg, #ffffff, #f0f6ff);
+        border: 1px solid #dce8ff;
+    }
+
+    .ai-heading {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    .ai-heading h2 {
+        font-size: 28px;
+    }
+
+    .ai-heading p {
+        margin-top: 5px;
+    }
+
+    .ai-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: #e5f8ed;
+        color: #167a42;
+        border-radius: 30px;
+        padding: 5px 12px;
+        font-size: 13px;
+        margin-top: 8px;
+    }
+
+    .ai-status-dot {
+        width: 8px;
+        height: 8px;
+        background: #20b56a;
+        border-radius: 50%;
+    }
+
+    #aiMessages {
+        width: 100%;
+        height: 350px;
+        overflow-y: auto;
+        background: #f8faff;
+        border: 1px solid #dce5f4;
+        border-radius: 12px;
+        padding: 15px;
+        margin-bottom: 15px;
+    }
+
+    .ai-message {
+        max-width: 85%;
+        padding: 11px 14px;
+        border-radius: 12px;
+        margin-bottom: 12px;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    .ai-message.bot {
+        background: #e6efff;
+        color: #20395f;
+        margin-right: auto;
+    }
+
+    .ai-message.user {
+        background: #0756d8;
+        color: white;
+        margin-left: auto;
+    }
+
+    .ai-message.error {
+        background: #ffe9e9;
+        color: #a32323;
+        margin-right: auto;
+    }
+
+    #aiChatForm {
+        display: flex;
+        gap: 10px;
+    }
+
+    #aiMessageInput {
+        flex: 1;
+        min-width: 0;
+        padding: 14px;
+        border: 2px solid #dce5f4;
+        border-radius: 10px;
+        outline: none;
+        background: white;
+    }
+
+    #aiMessageInput:focus {
+        border-color: #0756d8;
+    }
+
+    #aiSendButton {
+        border: none;
+        border-radius: 10px;
+        padding: 12px 22px;
+        background: #0756d8;
+        color: white;
+        font-weight: bold;
+    }
+
+    #aiSendButton:hover {
+        background: #00358c;
+    }
+
+    #aiSendButton:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    .ai-note {
+        text-align: center;
+        font-size: 12px;
+        margin-top: 12px;
+        color: #788397;
+    }
+
+    #toolSearch {
+        display: block;
+        width: 100%;
+        max-width: 650px;
+        padding: 15px 18px;
+        margin: 22px auto 28px;
+        border: 2px solid #dce5f4;
+        border-radius: 10px;
+        outline: none;
+        background: #ffffff;
+        font-size: 16px;
+    }
+
+    #toolSearch:focus {
+        border-color: #0756d8;
+    }
+
+    .tools {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+    }
+
+    .tool-card {
+        background: #f7f9ff;
+        border: 1px solid #e2eafa;
+        border-radius: 12px;
+        padding: 20px 14px;
+        text-align: center;
+        transition: 0.25s;
+    }
+
+    .tool-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 7px 18px rgba(0,65,160,0.10);
+        border-color: #0756d8;
+    }
+
+    .tool-icon {
+        font-size: 30px;
+        margin-bottom: 10px;
+    }
+
+    .tool-card h3 {
+        font-size: 16px;
+        margin-bottom: 12px;
+        color: #253858;
+    }
+
+    .tool-card button {
+        width: 100%;
+        padding: 11px;
+        background: #0756d8;
+        color: white;
+        border: none;
+        border-radius: 7px;
+        font-weight: bold;
+        transition: 0.2s;
+    }
+
+    .tool-card button:hover {
+        background: #00358c;
+    }
+
+    #noResults {
+        text-align: center;
+        padding: 20px;
+        color: #d12c2c;
+    }
+
+    #workspace {
+        min-height: 160px;
+        text-align: center;
+        border: 2px dashed #c9d9f3;
+        background: #f9fbff;
+    }
+
+    .info-section {
+        text-align: center;
+    }
+
+    .action-button {
+        display: inline-block;
+        padding: 12px 22px;
+        background: #0756d8;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        margin-top: 10px;
+    }
+
+    footer {
+        background: #10294f;
+        color: white;
+        text-align: center;
+        padding: 30px 15px;
+    }
+
+    footer p {
+        margin: 8px 0;
+        color: white;
+    }
+
+    footer a {
+        color: #ffffff;
+        margin: 0 5px;
+    }
+
+    footer a:hover {
+        text-decoration: underline;
+    }
+
+    @media (max-width: 750px) {
+        .tools {
+            grid-template-columns: repeat(2, 1fr);
         }
 
         section {
-            background: #ffffff;
-            padding: 30px;
-            margin-bottom: 25px;
-            border-radius: 14px;
-            box-shadow: 0 4px 18px rgba(0,0,0,0.045);
-            scroll-margin-top: 90px;
+            padding: 22px 16px;
+        }
+
+        .site-nav {
+            gap: 5px;
+        }
+
+        .site-nav a {
+            padding: 8px 10px;
+            font-size: 14px;
+        }
+    }
+
+    @media (max-width: 500px) {
+        #aiChatForm {
+            flex-direction: column;
+        }
+
+        #aiSendButton {
+            width: 100%;
+        }
+
+        #aiMessages {
+            height: 320px;
+        }
+
+        .ai-message {
+            max-width: 95%;
+        }
+    }
+
+    @media (max-width: 420px) {
+        .tools {
+            grid-template-columns: 1fr;
+        }
+
+        header {
+            padding: 35px 12px;
         }
 
         section h2 {
-            font-size: 25px;
-            color: #0756d8;
-            margin-bottom: 12px;
+            font-size: 22px;
         }
+    }
+</style>
 
-        section p {
-            color: #596579;
-            margin-bottom: 12px;
-        }
+</head><body><!-- HEADER -->
 
-        /* WELCOME */
+<header id="home">
+    <h1>World Online Tools</h1>
+    <p>Free Online Tools for Everyone Around the World</p>
+</header>
 
-        .welcome {
-            text-align: center;
-            padding: 50px 25px;
-            background: linear-gradient(135deg, #e8f1ff, #ffffff);
-        }
+<!-- NAVIGATION -->
 
-        .welcome h2 {
-            font-size: clamp(25px, 4vw, 36px);
-        }
+<nav class="site-nav">
+    <a href="#home">Home</a>
+    <a href="#faheemAI">Faheem AI</a>
+    <a href="#tools">All Tools</a>
+    <a href="#premium">Premium</a>
+    <a href="#offers">Offers</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+</nav>
 
-        .welcome p {
-            font-size: 17px;
-        }
+<main>
 
-        /* SEARCH */
+    <!-- WELCOME -->
 
-        #toolSearch {
-            display: block;
-            width: 100%;
-            max-width: 650px;
-            padding: 15px 18px;
-            margin: 22px auto 28px;
-            border: 2px solid #dce5f4;
-            border-radius: 10px;
-            outline: none;
-            background: #ffffff;
-            font-size: 16px;
-        }
+    <section class="welcome">
+        <h2>Welcome to World Online Tools!</h2>
 
-        #toolSearch:focus {
-            border-color: #0756d8;
-        }
+        <p>
+            Your all-in-one destination for useful,
+            simple and free online tools.
+        </p>
 
-        /* TOOL GRID */
+        <p>
+            Explore our tools and find the right solution
+            for your everyday tasks.
+        </p>
+    </section>
 
-        .tools {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 16px;
-        }
+    <!-- FAHEEM AI ASSISTANT -->
 
-        .tool-card {
-            background: #f7f9ff;
-            border: 1px solid #e2eafa;
-            border-radius: 12px;
-            padding: 20px 14px;
-            text-align: center;
-            transition: 0.25s;
-        }
+    <section id="faheemAI">
 
-        .tool-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 7px 18px rgba(0,65,160,0.10);
-            border-color: #0756d8;
-        }
-
-        .tool-icon {
-            font-size: 30px;
-            margin-bottom: 10px;
-        }
-
-        .tool-card h3 {
-            font-size: 16px;
-            margin-bottom: 12px;
-            color: #253858;
-        }
-
-        .tool-card button {
-            width: 100%;
-            padding: 11px;
-            background: #0756d8;
-            color: white;
-            border: none;
-            border-radius: 7px;
-            font-weight: bold;
-            transition: 0.2s;
-        }
-
-        .tool-card button:hover {
-            background: #00358c;
-        }
-
-        #noResults {
-            text-align: center;
-            padding: 20px;
-            color: #d12c2c;
-        }
-
-        /* WORKSPACE */
-
-        #workspace {
-            min-height: 160px;
-            text-align: center;
-            border: 2px dashed #c9d9f3;
-            background: #f9fbff;
-        }
-
-        /* OTHER SECTIONS */
-
-        .info-section {
-            text-align: center;
-        }
-
-        .action-button {
-            display: inline-block;
-            padding: 12px 22px;
-            background: #0756d8;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            margin-top: 10px;
-        }
-
-        /* FOOTER */
-
-        footer {
-            background: #10294f;
-            color: white;
-            text-align: center;
-            padding: 30px 15px;
-        }
-
-        footer p {
-            margin: 8px 0;
-        }
-
-        footer a {
-            color: #ffffff;
-            margin: 0 5px;
-        }
-
-        footer a:hover {
-            text-decoration: underline;
-        }
-
-        /* MOBILE */
-
-        @media (max-width: 750px) {
-
-            .tools {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
-            section {
-                padding: 22px 16px;
-            }
-
-            .site-nav {
-                gap: 5px;
-            }
-
-            .site-nav a {
-                padding: 8px 10px;
-                font-size: 14px;
-            }
-        }
-
-        @media (max-width: 420px) {
-
-            .tools {
-                grid-template-columns: 1fr;
-            }
-
-            header {
-                padding: 35px 12px;
-            }
-
-            section h2 {
-                font-size: 22px;
-            }
-        }
-    </style>
-</head>
-
-<body>
-
-    <!-- HEADER -->
-
-    <header id="home">
-        <h1>World Online Tools</h1>
-        <p>Free Online Tools for Everyone Around the World</p>
-    </header>
-
-    <!-- NAVIGATION -->
-
-    <nav class="site-nav">
-        <a href="#home">Home</a>
-        <a href="#tools">All Tools</a>
-        <a href="#premium">Premium</a>
-        <a href="#offers">Offers</a>
-        <a href="#about">About</a>
-        <a href="#contact">Contact</a>
-    </nav>
-
-    <main>
-
-        <!-- WELCOME -->
-
-        <section class="welcome">
-            <h2>Welcome to World Online Tools!</h2>
+        <div class="ai-heading">
+            <h2>🤖 Faheem AI Assistant</h2>
 
             <p>
-                Your all-in-one destination for useful,
-                simple and free online tools.
+                Ask questions, translate languages,
+                get explanations and more.
             </p>
 
-            <p>
-                Explore our tools and find the right solution
-                for your everyday tasks.
-            </p>
-        </section>
+            <span class="ai-status">
+                <span class="ai-status-dot"></span>
+                AI Assistant
+            </span>
+        </div>
 
-        <!-- ALL TOOLS -->
+        <div id="aiMessages" aria-live="polite">
+            <div class="ai-message bot">
+                Hello! Welcome to Faheem AI. How can I help you today?
+            </div>
+        </div>
 
-        <section id="tools">
-
-            <h2>Explore All Online Tools</h2>
-
-            <p>Search and select the tool you want to use.</p>
+        <form id="aiChatForm">
 
             <input
-                type="search"
-                id="toolSearch"
-                placeholder="Search for a tool..."
-                aria-label="Search online tools"
+                type="text"
+                id="aiMessageInput"
+                placeholder="Type your message..."
+                maxlength="12000"
+                autocomplete="off"
+                aria-label="Message for Faheem AI"
+                required
             >
-
-            <div class="tools" id="toolsList">
-
-                <div class="tool-card">
-                    <div class="tool-icon">📷</div>
-                    <h3>Photo Clear Online</h3>
-                    <button type="button" onclick="clearPhoto()">Open Tool</button>
-                </div>
-
-                <div class="tool-card">
-                    <div class="tool-icon">🗜️</div>
-                    <h3>Image Compressor</h3>
-                    <button type="button" onclick="compressImage()">Open Tool</button>
-                </div>
-
-                <div class="tool-card">
-                    <div class="tool-icon">✨</div>
-                    <h3>Image Enhancer</h3>
-                    <button type="button" onclick="enhanceImage()">Open Tool</button>
-                </div>
-
-                <div class="tool-card">
-                    <div class="tool-icon">📄</div>
-                    <h3>PDF Converter</h3>
-                    <button type="button" onclick="pdfConvert()">Open Tool</button>
-                </div>
-
-                <div class="tool-card">
-                    <div class="tool-icon">🖼️</div>
-                    <h3>Photo Background Remover</h3>
-                    <button type="button" onclick="removeBackground()">Open Tool</button>
-                </div>
-
-                <div class="tool-card">
-                    <div class="tool-icon">📐</div>
-                    <h3>Image Resizer</h3>
-                    <button type="button" onclick="resizeImage()">Open Tool</button>
-                </div>
-
-                <div class="tool-card">
-                    <div class="tool-icon">📝</div>
-                    <h3>Word Counter</h3>
-                    <button type="button" onclick="countWords()">Open Tool</button>
-                </div>
-
-                <div class="tool-card">
-                    <div class="tool-icon">🌐</div>
-                    <h3>Language Converter</h3>
-                    <button type="button" onclick="convertLanguage()">Open Tool</button>
-                </div>
-
-                <div class="tool-card">
-                    <div class="tool-icon">🔳</div>
-                    <h3>QR Code Generator</h3>
-                    <button type="button" onclick="generateQR()">Open Tool</button>
-                </div>
-
-                <div class="tool-card">
-                    <div class="tool-icon">💱</div>
-                    <h3>Currency Converter</h3>
-                    <button type="button" onclick="convertCurrency()">Open Tool</button>
-                </div>
-
-                <div class="tool-card">
-                    <div class="tool-icon">🎬</div>
-                    <h3>Video Editor</h3>
-                    <button type="button" onclick="editVideo()">Open Tool</button>
-                </div>
-
-                <div class="tool-card">
-                    <div class="tool-icon">🎞️</div>
-                    <h3>Video Converter</h3>
-                    <button type="button" onclick="convertVideo()">Open Tool</button>
-                </div>
-
-                <div class="tool-card">
-                    <div class="tool-icon">💻</div>
-                    <h3>Code Formatter</h3>
-                    <button type="button" onclick="formatCode()">Open Tool</button>
-                </div>
-
-                <div class="tool-card">
-                    <div class="tool-icon">🔍</div>
-                    <h3>SEO Meta Tag Generator</h3>
-                    <button type="button" onclick="generateMeta()">Open Tool</button>
-                </div>
-
-            </div>
-
-            <p id="noResults" hidden>
-                No tools found. Please try another search.
-            </p>
-
-        </section>
-
-        <!-- WORKSPACE -->
-
-        <section id="workspace">
-
-            <h2>Tool Workspace</h2>
-
-            <p>
-                Select any tool above to start using it.
-                Your tool interface will appear here when supported
-                by the website JavaScript.
-            </p>
-
-        </section>
-
-        <!-- PREMIUM -->
-
-        <section id="premium" class="info-section">
-
-            <h2>Premium Membership</h2>
-
-            <p>
-                Advanced features and additional services
-                are planned for future Premium members.
-            </p>
 
             <button
-                class="action-button"
-                type="button"
-                onclick="alert('Premium membership is coming soon!')"
+                type="submit"
+                id="aiSendButton"
             >
-                Premium Coming Soon
+                Send
             </button>
 
-        </section>
+        </form>
 
-        <!-- OFFERS -->
+        <p class="ai-note">
+            Please do not enter passwords, API keys or private information.
+        </p>
 
-        <section id="offers" class="info-section">
+    </section>
 
-            <h2>Special Offers</h2>
+    <!-- ALL TOOLS -->
 
-            <p>
-                Stay tuned for upcoming offers,
-                new tools and exciting features.
-            </p>
+    <section id="tools">
 
-        </section>
+        <h2>Explore All Online Tools</h2>
 
-        <!-- ADVERTISEMENT -->
+        <p>Search and select the tool you want to use.</p>
 
-        <section id="advertising">
+        <input
+            type="search"
+            id="toolSearch"
+            placeholder="Search for a tool..."
+            aria-label="Search online tools"
+        >
 
-            <h2>Advertisement</h2>
+        <div class="tools" id="toolsList">
 
-            <p>
-                Advertisement space.
-                Advertising will be enabled after
-                approval and proper setup.
-            </p>
+            <div class="tool-card">
+                <div class="tool-icon">📷</div>
+                <h3>Photo Clear Online</h3>
+                <button type="button" onclick="clearPhoto()">Open Tool</button>
+            </div>
 
-        </section>
+            <div class="tool-card">
+                <div class="tool-icon">🗜️</div>
+                <h3>Image Compressor</h3>
+                <button type="button" onclick="compressImage()">Open Tool</button>
+            </div>
 
-        <!-- ABOUT -->
+            <div class="tool-card">
+                <div class="tool-icon">✨</div>
+                <h3>Image Enhancer</h3>
+                <button type="button" onclick="enhanceImage()">Open Tool</button>
+            </div>
 
-        <section id="about">
+            <div class="tool-card">
+                <div class="tool-icon">📄</div>
+                <h3>PDF Converter</h3>
+                <button type="button" onclick="pdfConvert()">Open Tool</button>
+            </div>
 
-            <h2>About World Online Tools</h2>
+            <div class="tool-card">
+                <div class="tool-icon">🖼️</div>
+                <h3>Photo Background Remover</h3>
+                <button type="button" onclick="removeBackground()">Open Tool</button>
+            </div>
 
-            <p>
-                World Online Tools is an online platform
-                designed to provide useful tools for
-                people around the world.
-            </p>
+            <div class="tool-card">
+                <div class="tool-icon">📐</div>
+                <h3>Image Resizer</h3>
+                <button type="button" onclick="resizeImage()">Open Tool</button>
+            </div>
 
-            <p>
-                Our goal is to make everyday digital tasks
-                easier through simple and accessible tools.
-            </p>
+            <div class="tool-card">
+                <div class="tool-icon">📝</div>
+                <h3>Word Counter</h3>
+                <button type="button" onclick="countWords()">Open Tool</button>
+            </div>
 
-        </section>
+            <div class="tool-card">
+                <div class="tool-icon">🌐</div>
+                <h3>Language Converter</h3>
+                <button type="button" onclick="convertLanguage()">Open Tool</button>
+            </div>
 
-        <!-- CONTACT -->
+            <div class="tool-card">
+                <div class="tool-icon">🔳</div>
+                <h3>QR Code Generator</h3>
+                <button type="button" onclick="generateQR()">Open Tool</button>
+            </div>
 
-        <section id="contact">
+            <div class="tool-card">
+                <div class="tool-icon">💱</div>
+                <h3>Currency Converter</h3>
+                <button type="button" onclick="convertCurrency()">Open Tool</button>
+            </div>
 
-            <h2>Contact Us</h2>
+            <div class="tool-card">
+                <div class="tool-icon">🎬</div>
+                <h3>Video Editor</h3>
+                <button type="button" onclick="editVideo()">Open Tool</button>
+            </div>
 
-            <p>
-                Contact information will be published here.
-            </p>
+            <div class="tool-card">
+                <div class="tool-icon">🎞️</div>
+                <h3>Video Converter</h3>
+                <button type="button" onclick="convertVideo()">Open Tool</button>
+            </div>
 
-        </section>
+            <div class="tool-card">
+                <div class="tool-icon">💻</div>
+                <h3>Code Formatter</h3>
+                <button type="button" onclick="formatCode()">Open Tool</button>
+            </div>
 
-        <!-- PRIVACY -->
+            <div class="tool-card">
+                <div class="tool-icon">🔍</div>
+                <h3>SEO Meta Tag Generator</h3>
+                <button type="button" onclick="generateMeta()">Open Tool</button>
+            </div>
 
-        <section id="privacy">
+        </div>
 
-            <h2>Privacy Policy</h2>
+        <p id="noResults" hidden>
+            No tools found. Please try another search.
+        </p>
 
-            <p>
-                We respect the privacy of our visitors.
-                A complete privacy policy explaining
-                data collection, cookies and third-party
-                services will be provided.
-            </p>
+    </section>
 
-        </section>
+    <!-- WORKSPACE -->
 
-        <!-- TERMS -->
+    <section id="workspace">
 
-        <section id="terms">
-
-            <h2>Terms and Conditions</h2>
-
-            <p>
-                By using World Online Tools, visitors
-                agree to use the website responsibly.
-                Complete terms will be published here.
-            </p>
-
-        </section>
-
-    </main>
-
-    <!-- FOOTER -->
-
-    <footer>
+        <h2>Tool Workspace</h2>
 
         <p>
-            © 2026 World Online Tools.
-            All Rights Reserved.
+            Select any tool above to start using it.
+            Your tool interface will appear here when supported
+            by the website JavaScript.
+        </p>
+
+    </section>
+
+    <!-- PREMIUM -->
+
+    <section id="premium" class="info-section">
+
+        <h2>Premium Membership</h2>
+
+        <p>
+            Advanced features and additional services
+            are planned for future Premium members.
+        </p>
+
+        <button
+            class="action-button"
+            type="button"
+            onclick="alert('Premium membership is coming soon!')"
+        >
+            Premium Coming Soon
+        </button>
+
+    </section>
+
+    <!-- OFFERS -->
+
+    <section id="offers" class="info-section">
+
+        <h2>Special Offers</h2>
+
+        <p>
+            Stay tuned for upcoming offers,
+            new tools and exciting features.
+        </p>
+
+    </section>
+
+    <!-- ADVERTISEMENT -->
+
+    <section id="advertising">
+
+        <h2>Advertisement</h2>
+
+        <p>
+            Advertisement space.
+            Advertising will be enabled after
+            approval and proper setup.
+        </p>
+
+    </section>
+
+    <!-- ABOUT -->
+
+    <section id="about">
+
+        <h2>About World Online Tools</h2>
+
+        <p>
+            World Online Tools is an online platform
+            designed to provide useful tools for
+            people around the world.
         </p>
 
         <p>
-            <a href="#about">About</a> |
-            <a href="#contact">Contact</a> |
-            <a href="#privacy">Privacy Policy</a> |
-            <a href="#terms">Terms & Conditions</a>
+            Our goal is to make everyday digital tasks
+            easier through simple and accessible tools.
         </p>
 
-    </footer>
+    </section>
 
-    <!-- TOOL SEARCH SCRIPT -->
+    <!-- CONTACT -->
 
-    <script>
+    <section id="contact">
 
-        document.addEventListener("DOMContentLoaded", function () {
+        <h2>Contact Us</h2>
 
-            const searchInput =
-                document.getElementById("toolSearch");
+        <p>
+            Contact information will be published here.
+        </p>
 
-            const toolCards =
-                document.querySelectorAll("#toolsList .tool-card");
+    </section>
 
-            const noResults =
-                document.getElementById("noResults");
+    <!-- PRIVACY -->
 
-            searchInput.addEventListener("input", function () {
+    <section id="privacy">
 
-                const searchText =
-                    this.value.toLowerCase().trim();
+        <h2>Privacy Policy</h2>
 
-                let visibleCount = 0;
+        <p>
+            We respect the privacy of our visitors.
+            A complete privacy policy explaining
+            data collection, cookies and third-party
+            services will be provided.
+        </p>
 
-                toolCards.forEach(function (card) {
+    </section>
 
-                    const toolName =
-                        card.textContent.toLowerCase();
+    <!-- TERMS -->
 
-                    const match =
-                        toolName.includes(searchText);
+    <section id="terms">
 
-                    card.style.display =
-                        match ? "" : "none";
+        <h2>Terms and Conditions</h2>
 
-                    if (match) {
-                        visibleCount++;
+        <p>
+            By using World Online Tools, visitors
+            agree to use the website responsibly.
+            Complete terms will be published here.
+        </p>
+
+    </section>
+
+</main>
+
+<!-- FOOTER -->
+
+<footer>
+
+    <p>
+        © 2026 World Online Tools.
+        All Rights Reserved.
+    </p>
+
+    <p>
+        <a href="#about">About</a> |
+        <a href="#contact">Contact</a> |
+        <a href="#privacy">Privacy Policy</a> |
+        <a href="#terms">Terms & Conditions</a>
+    </p>
+
+</footer>
+
+<!-- FAHEEM AI CONNECTION -->
+
+<script>
+    "use strict";
+
+    const FAHEEM_AI_ENDPOINT =
+        "https://faheem-ai-api.fb847080.workers.dev/chat";
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const chatForm =
+            document.getElementById("aiChatForm");
+
+        const messageInput =
+            document.getElementById("aiMessageInput");
+
+        const sendButton =
+            document.getElementById("aiSendButton");
+
+        const messagesBox =
+            document.getElementById("aiMessages");
+
+        function addMessage(text, type) {
+            const message = document.createElement("div");
+
+            message.className = "ai-message " + type;
+
+            // Use textContent to prevent HTML injection.
+            message.textContent = text;
+
+            messagesBox.appendChild(message);
+            messagesBox.scrollTop = messagesBox.scrollHeight;
+
+            return message;
+        }
+
+        chatForm.addEventListener("submit", async function (event) {
+
+            event.preventDefault();
+
+            const message = messageInput.value.trim();
+
+            if (!message || sendButton.disabled) {
+                return;
+            }
+
+            addMessage(message, "user");
+
+            messageInput.value = "";
+            sendButton.disabled = true;
+            sendButton.textContent = "Sending...";
+
+            const loadingMessage =
+                addMessage("Faheem AI is thinking...", "bot");
+
+            try {
+
+                const response = await fetch(
+                    FAHEEM_AI_ENDPOINT,
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            message: message
+                        })
                     }
+                );
 
-                });
+                let data;
 
-                noResults.hidden = visibleCount !== 0;
+                try {
+                    data = await response.json();
+                } catch {
+                    throw new Error(
+                        "The server returned an invalid response."
+                    );
+                }
 
-            });
+                loadingMessage.remove();
+
+                if (!response.ok || !data.success) {
+                    throw new Error(
+                        data.error || "AI request failed."
+                    );
+                }
+
+                const reply =
+                    typeof data.reply === "string"
+                        ? data.reply.trim()
+                        : "";
+
+                if (!reply) {
+                    throw new Error(
+                        "Faheem AI returned an empty response."
+                    );
+                }
+
+                addMessage(reply, "bot");
+
+            } catch (error) {
+
+                loadingMessage.remove();
+
+                addMessage(
+                    "Sorry, something went wrong: " +
+                    (error.message || "Please try again."),
+                    "error"
+                );
+
+            } finally {
+
+                sendButton.disabled = false;
+                sendButton.textContent = "Send";
+                messageInput.focus();
+
+            }
 
         });
 
-    </script>
+    });
+</script>
+
+<!-- TOOL SEARCH SCRIPT -->
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const searchInput =
+            document.getElementById("toolSearch");
+
+        const toolCards =
+            document.querySelectorAll("#toolsList .tool-card");
+
+        const noResults =
+            document.getElementById("noResults");
+
+        searchInput.addEventListener("input", function () {
+
+            const searchText =
+                this.value.toLowerCase().trim();
+
+            let visibleCount = 0;
+
+            toolCards.forEach(function (card) {
+
+                const toolName =
+                    card.textContent.toLowerCase();
+
+                const match =
+                    toolName.includes(searchText);
+
+                card.style.display =
+                    match ? "" : "none";
+
+                if (match) {
+                    visibleCount++;
+                }
+
+            });
+
+            noResults.hidden = visibleCount !== 0;
+
+        });
+
+    });
+</script>
 
 </body>
 </html>
