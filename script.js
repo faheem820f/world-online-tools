@@ -1,17 +1,38 @@
 "use strict";
 
-/* =================================
+/* =====================================
    WORLD ONLINE TOOLS
    Main JavaScript File
-================================= */
+   Created for Faheem Baloch
+===================================== */
 
-/* 1. Download Helper */
-function downloadBlob(blob, filename) {
-    if (!blob) {
-        alert("File could not be created.");
-        return;
+const workspace = document.getElementById("workspace");
+
+function showResult(title, content) {
+    if (!workspace) return;
+
+    let result = document.getElementById("toolResult");
+
+    if (!result) {
+        result = document.createElement("div");
+        result.id = "toolResult";
+        result.className = "info-card";
+        workspace.appendChild(result);
     }
 
+    result.innerHTML = "";
+
+    const heading = document.createElement("h3");
+    heading.textContent = title;
+
+    const body = document.createElement("div");
+    body.textContent = content;
+
+    result.append(heading, body);
+    result.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+function downloadBlob(blob, filename) {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
 
@@ -22,184 +43,209 @@ function downloadBlob(blob, filename) {
     link.click();
     link.remove();
 
-    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-/* 2. Select Image */
-function readImageFile(callback) {
-    const input = document.createElement("input");
+function chooseFile(accept) {
+    return new Promise((resolve) => {
+        const input = document.createElement("input");
 
-    input.type = "file";
-    input.accept = "image/*";
+        input.type = "file";
+        input.accept = accept;
 
-    input.onchange = function () {
-        const file = input.files && input.files[0];
+        input.onchange = () => {
+            resolve(input.files[0] || null);
+        };
 
-        if (!file) return;
-
-        if (!file.type.startsWith("image/")) {
-            alert("Please select a valid image.");
-            return;
-        }
-
-        callback(file);
-    };
-
-    input.click();
+        input.click();
+    });
 }
 
-/* 3. Image Processing */
-function processImage(file, options = {}) {
-    const image = new Image();
-    const url = URL.createObjectURL(file);
+function readImageFile(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
 
-    image.onload = function () {
-        try {
-            const canvas = document.createElement("canvas");
+        reader.onload = () => {
+            const img = new Image();
 
-            canvas.width = options.width || image.naturalWidth;
-            canvas.height = options.height || image.naturalHeight;
-
-            const ctx = canvas.getContext("2d");
-
-            if (!ctx) {
-                alert("Image processing is not supported.");
-                URL.revokeObjectURL(url);
-                return;
-            }
-
-            ctx.imageSmoothingEnabled = true;
-            ctx.imageSmoothingQuality = "high";
-
-            ctx.drawImage(
-                image,
-                0,
-                0,
-                canvas.width,
-                canvas.height
+            img.onload = () => resolve(img);
+            img.onerror = () => reject(
+                new Error("Unable to load this image.")
             );
 
-            canvas.toBlob(function (blob) {
-                if (blob) {
-                    downloadBlob(
-                        blob,
-                        options.filename || "processed-image.jpg"
-                    );
-                } else {
-                    alert("Image processing failed.");
-                }
-
-                URL.revokeObjectURL(url);
-
-            }, "image/jpeg", options.quality ?? 0.85);
-
-        } catch (error) {
-            console.error(error);
-            alert("Unable to process this image.");
-            URL.revokeObjectURL(url);
-        }
-    };
-
-    image.onerror = function () {
-        URL.revokeObjectURL(url);
-        alert("Unable to open this image.");
-    };
-
-    image.src = url;
-}
-
-/* 4. Photo Clear */
-function clearPhoto() {
-    readImageFile(file => {
-        processImage(file, {
-            quality: 1,
-            filename: "photo-clear.jpg"
-        });
-    });
-}
-
-/* 5. Image Compressor */
-function compressImage() {
-    readImageFile(file => {
-        processImage(file, {
-            quality: 0.5,
-            filename: "compressed-image.jpg"
-        });
-    });
-}
-
-/* 6. Image Enhancer */
-function enhanceImage() {
-    readImageFile(file => {
-        const image = new Image();
-        const url = URL.createObjectURL(file);
-
-        image.onload = function () {
-            const canvas = document.createElement("canvas");
-            canvas.width = image.naturalWidth;
-            canvas.height = image.naturalHeight;
-
-            const ctx = canvas.getContext("2d");
-
-            if (!ctx) {
-                URL.revokeObjectURL(url);
-                alert("Image enhancement is not supported.");
-                return;
-            }
-
-            ctx.filter = "contrast(1.12) brightness(1.05) saturate(1.08)";
-            ctx.drawImage(image, 0, 0);
-
-            canvas.toBlob(blob => {
-                if (blob) {
-                    downloadBlob(blob, "enhanced-image.jpg");
-                } else {
-                    alert("Image enhancement failed.");
-                }
-
-                URL.revokeObjectURL(url);
-            }, "image/jpeg", 0.95);
+            img.src = reader.result;
         };
 
-        image.onerror = function () {
-            URL.revokeObjectURL(url);
-            alert("Unable to open this image.");
-        };
+        reader.onerror = () => reject(
+            new Error("Unable to read this file.")
+        );
 
-        image.src = url;
+        reader.readAsDataURL(file);
     });
 }
 
-/* 7. Image Resizer */
-function resizeImage() {
-    readImageFile(file => {
-        const width = Number(prompt("Enter image width:", "500"));
-        const height = Number(prompt("Enter image height:", "500"));
+function canvasToBlob(canvas, type = "image/jpeg", quality = 0.85) {
+    return new Promise((resolve, reject) => {
+        canvas.toBlob((blob) => {
+            if (blob) resolve(blob);
+            else reject(new Error("Image processing failed."));
+        }, type, quality);
+    });
+}
 
-        if (
-            !Number.isInteger(width) ||
-            !Number.isInteger(height) ||
-            width < 1 ||
-            height < 1 ||
-            width > 10000 ||
-            height > 10000
-        ) {
-            alert("Please enter valid dimensions (1–10000).");
-            return;
+async function processImage(options = {}) {
+    const file = await chooseFile("image/*");
+
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+        alert("Please select an image.");
+        return;
+    }
+
+    try {
+        showResult("Processing Image", "Please wait...");
+
+        const img = await readImageFile(file);
+
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
+
+        let width = img.naturalWidth;
+        let height = img.naturalHeight;
+
+        if (options.width || options.height) {
+            const maxWidth = options.width || width;
+            const maxHeight = options.height || height;
+
+            const ratio = Math.min(
+                maxWidth / width,
+                maxHeight / height,
+                1
+            );
+
+            width = Math.round(width * ratio);
+            height = Math.round(height * ratio);
         }
 
-        processImage(file, {
-            width,
-            height,
-            quality: 0.9,
-            filename: "resized-image.jpg"
-        });
+        canvas.width = width;
+        canvas.height = height;
+
+        if (options.filter) {
+            ctx.filter = options.filter;
+        }
+
+        ctx.drawImage(img, 0, 0, width, height);
+
+        const blob = await canvasToBlob(
+            canvas,
+            options.type || "image/jpeg",
+            options.quality || 0.85
+        );
+
+        const extension = options.extension || "jpg";
+
+        downloadBlob(
+            blob,
+            "world-tools-" + Date.now() + "." + extension
+        );
+
+        showResult(
+            "Image Ready",
+            "Your image has been processed and downloaded."
+        );
+
+    } catch (error) {
+        console.error(error);
+        alert(error.message || "Image processing failed.");
+    }
+}
+
+/* =====================================
+   1. PHOTO CLEANER
+===================================== */
+
+async function clearPhoto() {
+    await processImage({
+        type: "image/png",
+        extension: "png",
+        quality: 1
     });
 }
 
-/* 8. Word Counter */
+/* =====================================
+   2. IMAGE COMPRESSOR
+===================================== */
+
+async function compressImage() {
+    const qualityInput = prompt(
+        "Enter image quality from 10 to 100:",
+        "70"
+    );
+
+    if (qualityInput === null) return;
+
+    const quality = Number(qualityInput);
+
+    if (!Number.isFinite(quality) || quality < 10 || quality > 100) {
+        alert("Please enter a number between 10 and 100.");
+        return;
+    }
+
+    await processImage({
+        type: "image/jpeg",
+        extension: "jpg",
+        quality: quality / 100
+    });
+}
+
+/* =====================================
+   3. IMAGE ENHANCER
+===================================== */
+
+async function enhanceImage() {
+    await processImage({
+        type: "image/jpeg",
+        extension: "jpg",
+        quality: 0.95,
+        filter: "contrast(1.12) saturate(1.15) brightness(1.04)"
+    });
+}
+
+/* =====================================
+   4. IMAGE RESIZER
+===================================== */
+
+async function resizeImage() {
+    const width = Number(prompt("Enter maximum image width:", "1200"));
+
+    if (!Number.isInteger(width) || width < 1) {
+        alert("Please enter a valid width.");
+        return;
+    }
+
+    const height = Number(prompt("Enter maximum image height:", "1200"));
+
+    if (!Number.isInteger(height) || height < 1) {
+        alert("Please enter a valid height.");
+        return;
+    }
+
+    await processImage({
+        width,
+        height,
+        type: "image/jpeg",
+        extension: "jpg",
+        quality: 0.9
+    });
+}
+
+/* =====================================
+   5. WORD COUNTER
+===================================== */
+
 function countWords() {
-    const text = prompt("Enter your text:");
+    const text = prompt("Paste or type your text:");
 
     if (text === null) return;
 
@@ -208,288 +254,224 @@ function countWords() {
         : 0;
 
     const characters = text.length;
+    const withoutSpaces = text.replace(/\s/g, "").length;
+    const sentences = text.trim()
+        ? text.split(/[.!?؟۔]+/).filter(s => s.trim()).length
+        : 0;
 
-    alert(
+    const result =
         "Words: " + words +
-        "\nCharacters: " + characters
-    );
+        "\nCharacters: " + characters +
+        "\nCharacters without spaces: " + withoutSpaces +
+        "\nSentences: " + sentences;
+
+    showResult("Word Counter", result);
 }
 
-/* 9. Language Converter */
-function convertLanguage() {
+/* =====================================
+   6. LANGUAGE TRANSLATOR
+===================================== */
+
+async function convertLanguage() {
     const text = prompt("Enter text to translate:");
 
-    if (!text) return;
+    if (!text || !text.trim()) return;
 
-    const url =
-        "https://translate.google.com/?sl=auto&tl=en&text=" +
-        encodeURIComponent(text) +
-        "&op=translate";
+    const target = prompt(
+        "Enter target language code (examples: ur, en, ar, fa, hi):",
+        "ur"
+    );
 
-    window.open(url, "_blank", "noopener");
+    if (!target) return;
+
+    try {
+        showResult("Translator", "Translating...");
+
+        const url =
+            "https://api.mymemory.translated.net/get?q=" +
+            encodeURIComponent(text) +
+            "&langpair=auto|" +
+            encodeURIComponent(target.trim());
+
+        const response = await fetch(url);
+
+        if (!response.ok) {
+            throw new Error("Translation service unavailable.");
+        }
+
+        const data = await response.json();
+
+        if (!data.responseData?.translatedText) {
+            throw new Error("No translation received.");
+        }
+
+        showResult(
+            "Translation",
+            data.responseData.translatedText
+        );
+
+    } catch (error) {
+        console.error(error);
+        alert(error.message || "Translation failed.");
+    }
 }
 
-/* 10. QR Code Generator */
-function generateQR() {
-    const text = prompt("Enter text or website link:");
+/* =====================================
+   7. QR CODE GENERATOR
+===================================== */
 
-    if (!text) return;
+async function generateQR() {
+    const text = prompt("Enter text or website URL for QR code:");
+
+    if (!text || !text.trim()) return;
 
     const url =
-        "https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=" +
+        "https://api.qrserver.com/v1/create-qr-code/?" +
+        "size=300x300&data=" +
         encodeURIComponent(text);
 
-    const win = window.open("", "_blank");
+    const result = document.createElement("div");
 
-    if (!win) {
-        alert("Please allow pop-ups for this website.");
-        return;
-    }
-
-    const heading = win.document.createElement("h2");
-    heading.textContent = "Your QR Code";
-
-    const image = win.document.createElement("img");
+    const image = document.createElement("img");
     image.src = url;
     image.alt = "Generated QR Code";
-    image.style.maxWidth = "100%";
+    image.width = 300;
+    image.height = 300;
 
-    const link = win.document.createElement("a");
+    image.onerror = () => {
+        alert("Unable to generate QR code. Please try again.");
+    };
+
+    const link = document.createElement("a");
     link.href = url;
-    link.download = "my-qr-code.png";
-    link.textContent = "Download QR Code";
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.textContent = "Open QR Code";
 
-    win.document.body.style.cssText =
-        "text-align:center;font-family:Arial;padding:30px";
+    result.append(image, document.createElement("br"), link);
 
-    win.document.title = "QR Code";
-    win.document.body.append(heading, image, win.document.createElement("br"), link);
+    workspace.appendChild(result);
+
+    showResult("QR Code", "Your QR code is displayed below.");
+
+    result.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
 }
 
-/* 11. Currency Converter */
-function convertCurrency() {
-    const amount = prompt("Enter the amount in USD:");
+/* =====================================
+   8. CURRENCY CONVERTER
+===================================== */
 
-    if (
-        amount === null ||
-        amount.trim() === "" ||
-        !Number.isFinite(Number(amount)) ||
-        Number(amount) <= 0
-    ) {
+async function convertCurrency() {
+    const amount = Number(prompt("Enter amount:", "100"));
+
+    if (!Number.isFinite(amount) || amount <= 0) {
         alert("Please enter a valid amount.");
         return;
     }
 
-    window.open(
-        "https://www.google.com/search?q=" +
-        encodeURIComponent(amount + " USD to IQD"),
-        "_blank",
-        "noopener"
-    );
-}
+    const from = prompt("From currency (USD, IQD, PKR, EUR):", "USD");
+    if (!from) return;
 
-/* 12. PDF Converter */
-function pdfConvert() {
-    const choice = prompt(
-        "Choose an option:\n1 = Images to PDF\n2 = PDF to Images"
-    );
+    const to = prompt("To currency (USD, IQD, PKR, EUR):", "PKR");
+    if (!to) return;
 
-    if (choice === "1") {
-        imagesToPDF();
-    } else if (choice === "2") {
-        pdfToImages();
-    } else if (choice !== null) {
-        alert("Please select 1 or 2.");
-    }
-}
+    const source = from.trim().toUpperCase();
+    const target = to.trim().toUpperCase();
 
-/* 13. Images to PDF */
-function imagesToPDF() {
-    if (!window.jspdf || !window.jspdf.jsPDF) {
-        alert("PDF library is not available. Check your internet connection.");
-        return;
-    }
+    try {
+        showResult("Currency Converter", "Getting latest available exchange rate...");
 
-    const input = document.createElement("input");
-    input.type = "file";
-    input.accept = "image/*";
-    input.multiple = true;
+        const url =
+            "https://api.frankfurter.app/latest?from=" +
+            encodeURIComponent(source) +
+            "&to=" +
+            encodeURIComponent(target);
 
-    input.onchange = async function () {
-        const files = Array.from(input.files || []);
+        const response = await fetch(url);
 
-        if (!files.length) return;
-
-        try {
-            const { jsPDF } = window.jspdf;
-            const pdf = new jsPDF();
-
-            for (let i = 0; i < files.length; i++) {
-                const data = await new Promise((resolve, reject) => {
-                    const reader = new FileReader();
-
-                    reader.onload = () => resolve(reader.result);
-                    reader.onerror = reject;
-
-                    reader.readAsDataURL(files[i]);
-                });
-
-                const image = new Image();
-
-                await new Promise((resolve, reject) => {
-                    image.onload = resolve;
-                    image.onerror = reject;
-                    image.src = data;
-                });
-
-                if (i > 0) pdf.addPage();
-
-                const pageWidth = pdf.internal.pageSize.getWidth();
-                const pageHeight = pdf.internal.pageSize.getHeight();
-
-                const ratio = Math.min(
-                    pageWidth / image.width,
-                    pageHeight / image.height
-                );
-
-                const width = image.width * ratio;
-                const height = image.height * ratio;
-
-                const format = files[i].type === "image/png"
-                    ? "PNG"
-                    : "JPEG";
-
-                pdf.addImage(
-                    data,
-                    format,
-                    (pageWidth - width) / 2,
-                    (pageHeight - height) / 2,
-                    width,
-                    height
-                );
-            }
-
-            pdf.save("converted-images.pdf");
-
-        } catch (error) {
-            console.error(error);
-            alert("Images to PDF conversion failed.");
-        }
-    };
-
-    input.click();
-}
-
-/* 14. PDF to Images */
-function pdfToImages() {
-    if (!window.pdfjsLib) {
-        alert("PDF library is not available. Check your internet connection.");
-        return;
-    }
-
-    const input = document.createElement("input");
-    input.type = "file";
-    input.accept = "application/pdf";
-
-    input.onchange = async function () {
-        const file = input.files && input.files[0];
-
-        if (!file) return;
-
-        try {
-            const buffer = await file.arrayBuffer();
-
-            const pdf = await window.pdfjsLib.getDocument({
-                data: buffer
-            }).promise;
-
-            for (
-                let pageNumber = 1;
-                pageNumber <= pdf.numPages;
-                pageNumber++
-            ) {
-                const page = await pdf.getPage(pageNumber);
-                const viewport = page.getViewport({ scale: 1.5 });
-
-                const canvas = document.createElement("canvas");
-                const context = canvas.getContext("2d");
-
-                canvas.width = viewport.width;
-                canvas.height = viewport.height;
-
-                await page.render({
-                    canvasContext: context,
-                    viewport: viewport
-                }).promise;
-
-                const blob = await new Promise(resolve => {
-                    canvas.toBlob(resolve, "image/png");
-                });
-
-                if (blob) {
-                    downloadBlob(
-                        blob,
-                        "pdf-page-" + pageNumber + ".png"
-                    );
-                }
-            }
-
-            alert("PDF pages converted successfully.");
-
-        } catch (error) {
-            console.error(error);
-            alert("PDF conversion failed.");
-        }
-    };
-
-    input.click();
-}
-
-/* 15. AI Background Remover */
-async function removeBackground() {
-    readImageFile(async file => {
-        try {
-            alert("Background remover is loading. Please wait...");
-
-            const module = await import(
-                "https://esm.sh/@imgly/background-removal@1.7.0"
-            );
-
-            const result = await module.removeBackground(file);
-
-            downloadBlob(result, "background-removed.png");
-
-            alert("Background removed successfully!");
-
-        } catch (error) {
-            console.error(error);
-
-            alert(
-                "Background removal failed. Check your internet connection and try again."
+        if (!response.ok) {
+            throw new Error(
+                "Currency unavailable. This service may not support that currency."
             );
         }
-    });
+
+        const data = await response.json();
+        const rate = data.rates?.[target];
+
+        if (!rate) {
+            throw new Error("Exchange rate not available.");
+        }
+
+        const converted = amount * rate;
+
+        showResult(
+            "Currency Conversion",
+            amount.toLocaleString() + " " + source +
+            " = " + converted.toLocaleString(undefined, {
+                maximumFractionDigits: 4
+            }) + " " + target +
+            "\nRate date: " + data.date +
+            "\nRates are indicative and may differ from bank rates."
+        );
+
+    } catch (error) {
+        console.error(error);
+        alert(error.message || "Currency conversion failed.");
+    }
 }
 
-/* 16. Code Formatter */
+/* =====================================
+   9. CODE FORMATTER
+===================================== */
+
 function formatCode() {
-    const code = prompt("Paste your code:");
+    const code = prompt("Paste your code here:");
 
-    if (!code) return;
+    if (code === null || !code.trim()) return;
 
-    const formatted = code
-        .replace(/;/g, ";\n")
-        .replace(/{/g, "{\n")
-        .replace(/}/g, "\n}\n");
+    const language = prompt(
+        "Enter language: html, css or json",
+        "json"
+    );
 
-    const blob = new Blob([formatted], {
-        type: "text/plain"
-    });
+    if (!language) return;
 
-    downloadBlob(blob, "formatted-code.txt");
+    let formatted;
+
+    try {
+        if (language.toLowerCase() === "json") {
+            formatted = JSON.stringify(JSON.parse(code), null, 2);
+
+        } else if (language.toLowerCase() === "html") {
+            formatted = code
+                .replace(/>\s*</g, ">\n<")
+                .replace(/^\s+|\s+$/g, "");
+
+        } else if (language.toLowerCase() === "css") {
+            formatted = code
+                .replace(/\s*{\s*/g, " {\n  ")
+                .replace(/;\s*/g, ";\n  ")
+                .replace(/\s*}\s*/g, "\n}\n")
+                .trim();
+
+        } else {
+            throw new Error("Supported languages: HTML, CSS and JSON.");
+        }
+
+        showResult("Formatted Code", formatted);
+
+    } catch (error) {
+        alert(error.message || "Unable to format code.");
+    }
 }
 
-/* 17. SEO Meta Tag Generator */
+/* =====================================
+   10. SEO META GENERATOR
+===================================== */
+
 function generateMeta() {
     const title = prompt("Enter website title:");
 
@@ -499,19 +481,211 @@ function generateMeta() {
 
     if (!description) return;
 
-    const safeTitle = title.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
-    const safeDescription = description.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
-
     const meta =
-        `<title>${safeTitle}</title>\n` +
-        `<meta name="description" content="${safeDescription}">`;
+        '<title>' + title.replace(/</g, "&lt;") + '</title>\n' +
+        '<meta name="description" content="' +
+        description.replace(/"/g, "&quot;") +
+        '">';
 
-    const blob = new Blob([meta], {
-        type: "text/html"
-    });
-
-    downloadBlob(blob, "seo-meta-tags.html");
+    showResult("SEO Meta Tags", meta);
 }
 
-/* Website Ready */
-console.log("World Online Tools loaded successfully.");
+/* =====================================
+   11. PDF CONVERTER
+===================================== */
+
+async function pdfConvert() {
+    const choice = confirm(
+        "Press OK to convert images into PDF.\n" +
+        "Press Cancel to convert PDF pages into images."
+    );
+
+    if (choice) {
+        await imagesToPDF();
+    } else {
+        await pdfToImages();
+    }
+}
+
+/* =====================================
+   12. IMAGES TO PDF
+===================================== */
+
+async function imagesToPDF() {
+    const files = await chooseMultipleFiles("image/*");
+
+    if (!files.length) return;
+
+    if (!window.jspdf?.jsPDF) {
+        alert("PDF library is not available.");
+        return;
+    }
+
+    try {
+        const { jsPDF } = window.jspdf;
+
+        const pdf = new jsPDF();
+
+        for (let i = 0; i < files.length; i++) {
+            const img = await readImageFile(files[i]);
+
+            const pageWidth = pdf.internal.pageSize.getWidth();
+            const pageHeight = pdf.internal.pageSize.getHeight();
+
+            const ratio = Math.min(
+                pageWidth / img.width,
+                pageHeight / img.height
+            );
+
+            const width = img.width * ratio;
+            const height = img.height * ratio;
+
+            if (i > 0) pdf.addPage();
+
+            pdf.addImage(
+                img.src,
+                "JPEG",
+                (pageWidth - width) / 2,
+                (pageHeight - height) / 2,
+                width,
+                height
+            );
+        }
+
+        pdf.save("world-tools-document.pdf");
+
+        showResult("PDF Created", "Your PDF file has been downloaded.");
+
+    } catch (error) {
+        console.error(error);
+        alert("Unable to create PDF.");
+    }
+}
+
+function chooseMultipleFiles(accept) {
+    return new Promise((resolve) => {
+        const input = document.createElement("input");
+
+        input.type = "file";
+        input.accept = accept;
+        input.multiple = true;
+
+        input.onchange = () => {
+            resolve(Array.from(input.files || []));
+        };
+
+        input.click();
+    });
+}
+
+/* =====================================
+   13. PDF TO IMAGES
+===================================== */
+
+async function pdfToImages() {
+    const file = await chooseFile("application/pdf");
+
+    if (!file) return;
+
+    if (!window.pdfjsLib) {
+        alert("PDF reader library is not available.");
+        return;
+    }
+
+    try {
+        showResult("PDF Converter", "Reading PDF...");
+
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+            "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+        const buffer = await file.arrayBuffer();
+
+        const pdf = await window.pdfjsLib.getDocument({
+            data: buffer
+        }).promise;
+
+        for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+            const page = await pdf.getPage(pageNumber);
+            const viewport = page.getViewport({ scale: 1.5 });
+
+            const canvas = document.createElement("canvas");
+            const context = canvas.getContext("2d");
+
+            canvas.width = viewport.width;
+            canvas.height = viewport.height;
+
+            await page.render({
+                canvasContext: context,
+                viewport
+            }).promise;
+
+            const blob = await canvasToBlob(canvas, "image/png");
+
+            downloadBlob(
+                blob,
+                "pdf-page-" + pageNumber + ".png"
+            );
+        }
+
+        showResult(
+            "PDF Converted",
+            pdf.numPages + " pages processed. Images downloaded."
+        );
+
+    } catch (error) {
+        console.error(error);
+        alert("Unable to convert this PDF.");
+    }
+}
+
+/* =====================================
+   14. BACKGROUND REMOVER
+===================================== */
+
+async function removeBackground() {
+    const file = await chooseFile("image/png,image/jpeg,image/webp");
+
+    if (!file) return;
+
+    try {
+        showResult(
+            "Background Remover",
+            "Loading background removal engine. Please wait..."
+        );
+
+        const module = await import(
+            "https://esm.sh/@imgly/background-removal@1.7.0"
+        );
+
+        const removeBg = module.removeBackground;
+
+        if (typeof removeBg !== "function") {
+            throw new Error("Background removal engine unavailable.");
+        }
+
+        const result = await removeBg(file);
+
+        downloadBlob(
+            result,
+            "background-removed.png"
+        );
+
+        showResult(
+            "Background Removed",
+            "Your processed image has been downloaded."
+        );
+
+    } catch (error) {
+        console.error(error);
+
+        alert(
+            "Background removal failed. Check your internet connection or try a smaller image."
+        );
+    }
+}
+
+/* =====================================
+   15. INITIALIZATION
+===================================== */
+
+console.log("World Online Tools main script loaded.");
