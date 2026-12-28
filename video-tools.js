@@ -1,173 +1,238 @@
 "use strict";
 
-/* WORLD ONLINE TOOLS - VIDEO SYSTEM */
+/* =========================================
+   WORLD ONLINE TOOLS
+   VIDEO TOOLS ENGINE
+   Created for Faheem Baloch
+========================================= */
 
-let ffmpegInstance = null;
-let ffmpegLoadPromise = null;
-let videoStatusBox = null;
+const VIDEO_CONFIG = {
+    maxFileSize: 200 * 1024 * 1024,
+    coreVersion: "0.12.10",
+    packageVersion: "0.12.10"
+};
 
-/* 1. STATUS MESSAGE */
+let videoEngine = null;
+let videoEngineLoading = false;
+let videoProgressHandlerAdded = false;
 
-function showVideoStatus(message) {
+/* =========================================
+   1. VIDEO STATUS AND PROGRESS
+========================================= */
 
-    if (!videoStatusBox) {
+function showVideoStatus(title, message, progress = null) {
+    const workspace = document.getElementById("workspace");
 
-        videoStatusBox = document.createElement("div");
+    if (!workspace) return;
 
-        videoStatusBox.style.cssText = `
-            position:fixed;
-            top:20px;
-            left:5%;
-            width:90%;
-            padding:18px;
-            background:#073b8c;
-            color:white;
-            text-align:center;
-            font-size:16px;
-            border-radius:12px;
-            z-index:999999;
-            box-shadow:0 4px 15px #0005;
-        `;
+    let panel = document.getElementById("videoToolResult");
 
-        document.body.appendChild(videoStatusBox);
+    if (!panel) {
+        panel = document.createElement("div");
+        panel.id = "videoToolResult";
+        panel.className = "info-card";
+        workspace.appendChild(panel);
     }
 
-    videoStatusBox.textContent = message;
-    videoStatusBox.style.display = "block";
-}
+    panel.innerHTML = "";
 
-function hideVideoStatus() {
+    const heading = document.createElement("h3");
+    heading.textContent = title;
 
-    if (videoStatusBox) {
-        videoStatusBox.remove();
-        videoStatusBox = null;
+    const description = document.createElement("p");
+    description.textContent = message;
+
+    panel.append(heading, description);
+
+    if (progress !== null) {
+        const bar = document.createElement("progress");
+
+        bar.max = 100;
+        bar.value = Math.max(0, Math.min(100, progress));
+        bar.style.width = "100%";
+        bar.style.height = "18px";
+
+        const percentage = document.createElement("p");
+        percentage.textContent = Math.round(bar.value) + "% completed";
+
+        panel.append(bar, percentage);
     }
+
+    panel.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
 }
 
+/* =========================================
+   2. SELECT VIDEO
+========================================= */
 
-/* 2. LOAD FFmpeg ENGINE */
+function selectVideoFile() {
+    return new Promise((resolve) => {
+        const input = document.createElement("input");
+
+        input.type = "file";
+        input.accept = "video/*";
+
+        input.onchange = () => {
+            resolve(input.files && input.files[0]
+                ? input.files[0]
+                : null);
+        };
+
+        input.click();
+    });
+}
+
+/* =========================================
+   3. LOAD VIDEO ENGINE
+========================================= */
 
 async function loadVideoEngine() {
-
-    if (ffmpegInstance) {
-        return ffmpegInstance;
+    if (videoEngine) {
+        return videoEngine;
     }
 
-    if (ffmpegLoadPromise) {
-        return ffmpegLoadPromise;
+    if (videoEngineLoading) {
+        throw new Error(
+            "Video engine is already loading. Please wait."
+        );
     }
 
-    ffmpegLoadPromise = (async function () {
+    videoEngineLoading = true;
 
-        let coreURL = null;
-        let wasmURL = null;
+    let coreBlobURL = null;
+    let wasmBlobURL = null;
 
-        try {
+    try {
+        showVideoStatus(
+            "Loading Video Engine",
+            "Downloading the FFmpeg processing engine. Please wait..."
+        );
 
-            if (
-                !window.FFmpegWASM ||
-                !window.FFmpegWASM.FFmpeg
-            ) {
-                throw new Error(
-                    "FFmpeg library not found. Check index.html."
-                );
-            }
+        const module = await import(
+            "https://esm.sh/@ffmpeg/ffmpeg@" +
+            VIDEO_CONFIG.packageVersion
+        );
 
-            const FFmpeg = window.FFmpegWASM.FFmpeg;
+        const FFmpeg = module.FFmpeg;
 
-            const ffmpeg = new FFmpeg();
-
-            const baseURL =
-                "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd";
-
-            showVideoStatus(
-                "Loading video engine. Please wait..."
-            );
-
-            async function makeBlobURL(url, type) {
-
-                const response = await fetch(url);
-
-                if (!response.ok) {
-                    throw new Error(
-                        "Could not download FFmpeg engine."
-                    );
-                }
-
-                const data = await response.arrayBuffer();
-
-                return URL.createObjectURL(
-                    new Blob([data], { type: type })
-                );
-            }
-
-            coreURL = await makeBlobURL(
-                baseURL + "/ffmpeg-core.js",
-                "text/javascript"
-            );
-
-            wasmURL = await makeBlobURL(
-                baseURL + "/ffmpeg-core.wasm",
-                "application/wasm"
-            );
-
-            await ffmpeg.load({
-                coreURL: coreURL,
-                wasmURL: wasmURL
-            });
-
-            ffmpeg.on("progress", function (event) {
-
-                if (event && typeof event.progress === "number") {
-
-                    const percent = Math.min(
-                        100,
-                        Math.max(0, Math.round(event.progress * 100))
-                    );
-
-                    showVideoStatus(
-                        "Processing video: " + percent + "%"
-                    );
-                }
-            });
-
-            ffmpegInstance = ffmpeg;
-
-            return ffmpeg;
-
-        } catch (error) {
-
-            console.error("FFmpeg loading error:", error);
-
-            throw error;
-
-        } finally {
-
-            if (coreURL) {
-                URL.revokeObjectURL(coreURL);
-            }
-
-            if (wasmURL) {
-                URL.revokeObjectURL(wasmURL);
-            }
-
-            ffmpegLoadPromise = null;
+        if (!FFmpeg) {
+            throw new Error("FFmpeg module could not be loaded.");
         }
 
-    })();
+        const baseURL =
+            "https://cdn.jsdelivr.net/npm/@ffmpeg/core@" +
+            VIDEO_CONFIG.coreVersion +
+            "/dist/umd";
 
-    return ffmpegLoadPromise;
+        async function createBlobURL(url, mimeType) {
+            const response = await fetch(url);
+
+            if (!response.ok) {
+                throw new Error(
+                    "Unable to download FFmpeg engine files."
+                );
+            }
+
+            const blob = await response.blob();
+
+            return URL.createObjectURL(
+                new Blob([blob], { type: mimeType })
+            );
+        }
+
+        coreBlobURL = await createBlobURL(
+            baseURL + "/ffmpeg-core.js",
+            "text/javascript"
+        );
+
+        wasmBlobURL = await createBlobURL(
+            baseURL + "/ffmpeg-core.wasm",
+            "application/wasm"
+        );
+
+        const ffmpeg = new FFmpeg();
+
+        if (!videoProgressHandlerAdded) {
+            ffmpeg.on("progress", ({ progress }) => {
+                if (!Number.isFinite(progress)) return;
+
+                const percentage = Math.max(
+                    0,
+                    Math.min(100, Math.round(progress * 100))
+                );
+
+                showVideoStatus(
+                    "Processing Video",
+                    "FFmpeg is processing your video...",
+                    percentage
+                );
+            });
+
+            videoProgressHandlerAdded = true;
+        }
+
+        await ffmpeg.load({
+            coreURL: coreBlobURL,
+            wasmURL: wasmBlobURL
+        });
+
+        videoEngine = ffmpeg;
+
+        showVideoStatus(
+            "Video Engine Ready",
+            "FFmpeg has loaded successfully."
+        );
+
+        return videoEngine;
+
+    } catch (error) {
+        console.error("FFmpeg loading error:", error);
+
+        throw new Error(
+            "Video engine could not load. Check your internet connection and browser compatibility. " +
+            error.message
+        );
+
+    } finally {
+        videoEngineLoading = false;
+
+        if (coreBlobURL) {
+            URL.revokeObjectURL(coreBlobURL);
+        }
+
+        if (wasmBlobURL) {
+            URL.revokeObjectURL(wasmBlobURL);
+        }
+    }
 }
 
+/* =========================================
+   4. SAFE FILE NAMES
+========================================= */
 
-/* 3. DOWNLOAD FILE */
+function getVideoExtension(filename) {
+    const parts = filename.split(".");
 
-function downloadVideo(data, filename, mimeType) {
+    if (parts.length < 2) return "mp4";
 
-    const blob = new Blob(
-        [data],
-        { type: mimeType }
-    );
+    return parts.pop().toLowerCase().replace(/[^a-z0-9]/g, "") || "mp4";
+}
+
+function createVideoFileName(extension) {
+    return "world-tools-" + Date.now() + "." + extension;
+}
+
+/* =========================================
+   5. DOWNLOAD VIDEO
+========================================= */
+
+function downloadVideoFile(data, filename, mimeType) {
+    const blob = new Blob([data], {
+        type: mimeType
+    });
 
     const url = URL.createObjectURL(blob);
 
@@ -177,310 +242,250 @@ function downloadVideo(data, filename, mimeType) {
     link.download = filename;
 
     document.body.appendChild(link);
-
     link.click();
-
     link.remove();
 
-    setTimeout(function () {
+    setTimeout(() => {
         URL.revokeObjectURL(url);
-    }, 15000);
+    }, 5000);
 }
 
+/* =========================================
+   6. VIDEO PROCESSING ENGINE
+========================================= */
 
-/* 4. PROCESS VIDEO */
+async function processVideo(options = {}) {
+    const file = await selectVideoFile();
 
-async function processVideo(
-    file,
-    command,
-    outputName,
-    mimeType
-) {
+    if (!file) return;
 
-    let ffmpeg = null;
+    if (!file.type.startsWith("video/")) {
+        alert("Please select a valid video file.");
+        return;
+    }
 
-    const id = Date.now();
+    if (file.size > VIDEO_CONFIG.maxFileSize) {
+        alert(
+            "Video is too large. Maximum supported file size is 200 MB."
+        );
+        return;
+    }
 
-    const extension = file.name.includes(".")
-        ? file.name.split(".").pop().toLowerCase()
-        : "mp4";
-
-    const inputName = "input-" + id + "." + extension;
+    let inputName = null;
+    let outputName = null;
 
     try {
+        showVideoStatus(
+            "Preparing Video",
+            "Preparing your selected video..."
+        );
+
+        const ffmpeg = await loadVideoEngine();
+
+        const extension = getVideoExtension(file.name);
+
+        inputName = "input-" + Date.now() + "." + extension;
+
+        outputName = createVideoFileName(
+            options.extension || "mp4"
+        );
+
+        const fileData = new Uint8Array(
+            await file.arrayBuffer()
+        );
 
         showVideoStatus(
-            "Starting video engine..."
+            "Reading Video",
+            "Loading video into the processing engine..."
         );
 
-        ffmpeg = await loadVideoEngine();
+        await ffmpeg.writeFile(inputName, fileData);
 
         showVideoStatus(
-            "Video processing started. Please wait..."
+            "Processing Video",
+            "Your video is being processed...",
+            0
         );
 
-        await ffmpeg.writeFile(
-            inputName,
-            new Uint8Array(
-                await file.arrayBuffer()
-            )
-        );
-
-        const result = await ffmpeg.exec([
+        await ffmpeg.exec([
             "-y",
             "-i",
             inputName,
-            ...command,
+            ...options.arguments,
             outputName
         ]);
 
-        if (result !== 0) {
-
-            throw new Error(
-                "Video processing failed. Try a smaller video."
-            );
-        }
-
         showVideoStatus(
-            "Preparing your download..."
+            "Preparing Download",
+            "Processing finished. Preparing your download..."
         );
 
-        const data = await ffmpeg.readFile(outputName);
+        const outputData = await ffmpeg.readFile(outputName);
 
-        if (!data || data.length === 0) {
-
-            throw new Error(
-                "Output file is empty."
-            );
+        if (!outputData || outputData.length === 0) {
+            throw new Error("The processed video is empty.");
         }
 
-        downloadVideo(
-            data,
+        downloadVideoFile(
+            outputData,
             outputName,
-            mimeType
+            options.mimeType || "video/mp4"
         );
 
         showVideoStatus(
-            "Success! Your video is ready to download."
+            "Video Completed",
+            "Your processed file has been downloaded.",
+            100
         );
-
-        setTimeout(hideVideoStatus, 4000);
 
     } catch (error) {
+        console.error("Video processing error:", error);
 
-        hideVideoStatus();
+        showVideoStatus(
+            "Video Processing Failed",
+            error.message || "Unable to process this video."
+        );
 
-        throw error;
+        alert(
+            "Video processing failed.\n\n" +
+            (error.message || "Please try another video.")
+        );
 
     } finally {
-
-        if (ffmpeg) {
-
+        if (videoEngine && inputName) {
             try {
-                await ffmpeg.deleteFile(inputName);
-            } catch (e) {}
+                await videoEngine.deleteFile(inputName);
+            } catch (error) {
+                console.warn("Input cleanup:", error);
+            }
+        }
 
+        if (videoEngine && outputName) {
             try {
-                await ffmpeg.deleteFile(outputName);
-            } catch (e) {}
+                await videoEngine.deleteFile(outputName);
+            } catch (error) {
+                console.warn("Output cleanup:", error);
+            }
         }
     }
 }
 
-
-/* 5. ERROR MESSAGE */
-
-function showVideoError(error, toolName) {
-
-    console.error(toolName, error);
-
-    hideVideoStatus();
-
-    const message = error && error.message
-        ? error.message
-        : String(error);
-
-    alert(
-        toolName + " failed.\n\n" + message
-    );
-}
-
-
-/* 6. VIDEO CONVERTER */
+/* =========================================
+   7. VIDEO CONVERTER
+========================================= */
 
 async function convertVideo() {
+    const choice = prompt(
+        "Choose video format:\n\n" +
+        "1 = MP4\n" +
+        "2 = WebM",
+        "1"
+    );
 
-    const input = document.createElement("input");
+    if (choice === null) return;
 
-    input.type = "file";
-    input.accept = "video/*";
+    if (choice === "1") {
+        await processVideo({
+            extension: "mp4",
+            mimeType: "video/mp4",
+            arguments: [
+                "-c:v", "libx264",
+                "-preset", "ultrafast",
+                "-crf", "28",
+                "-c:a", "aac",
+                "-b:a", "128k",
+                "-movflags", "+faststart"
+            ]
+        });
 
-    input.onchange = async function () {
+    } else if (choice === "2") {
+        await processVideo({
+            extension: "webm",
+            mimeType: "video/webm",
+            arguments: [
+                "-c:v", "libvpx",
+                "-b:v", "1M",
+                "-c:a", "libvorbis"
+            ]
+        });
 
-        const file = input.files[0];
-
-        if (!file) return;
-
-        const format = prompt(
-            "VIDEO CONVERTER\n\n" +
-            "1 = MP4\n" +
-            "2 = WebM\n\n" +
-            "Enter 1 or 2:"
-        );
-
-        if (format !== "1" && format !== "2") {
-
-            alert("Please choose 1 or 2.");
-
-            return;
-        }
-
-        try {
-
-            if (format === "1") {
-
-                await processVideo(
-                    file,
-                    [
-                        "-c:v", "libx264",
-                        "-preset", "ultrafast",
-                        "-crf", "28",
-                        "-threads", "1",
-                        "-c:a", "aac",
-                        "-b:a", "128k"
-                    ],
-                    "converted-video.mp4",
-                    "video/mp4"
-                );
-
-            } else {
-
-                await processVideo(
-                    file,
-                    [
-                        "-c:v", "libvpx",
-                        "-deadline", "realtime",
-                        "-cpu-used", "8",
-                        "-threads", "1",
-                        "-c:a", "libvorbis"
-                    ],
-                    "converted-video.webm",
-                    "video/webm"
-                );
-            }
-
-        } catch (error) {
-
-            showVideoError(error, "Video Converter");
-        }
-    };
-
-    input.click();
+    } else {
+        alert("Please choose 1 or 2.");
+    }
 }
 
-
-/* 7. VIDEO EDITOR */
+/* =========================================
+   8. VIDEO EDITOR
+========================================= */
 
 async function editVideo() {
+    const choice = prompt(
+        "Choose an editing operation:\n\n" +
+        "1 = Compress Video\n" +
+        "2 = Extract Audio\n" +
+        "3 = Remove Video Sound",
+        "1"
+    );
 
-    const input = document.createElement("input");
+    if (choice === null) return;
 
-    input.type = "file";
-    input.accept = "video/*";
+    if (choice === "1") {
+        await processVideo({
+            extension: "mp4",
+            mimeType: "video/mp4",
+            arguments: [
+                "-c:v", "libx264",
+                "-preset", "ultrafast",
+                "-crf", "32",
+                "-c:a", "aac",
+                "-b:a", "96k",
+                "-movflags", "+faststart"
+            ]
+        });
 
-    input.onchange = async function () {
+    } else if (choice === "2") {
+        await processVideo({
+            extension: "m4a",
+            mimeType: "audio/mp4",
+            arguments: [
+                "-vn",
+                "-c:a", "aac",
+                "-b:a", "128k"
+            ]
+        });
 
-        const file = input.files[0];
+    } else if (choice === "3") {
+        await processVideo({
+            extension: "mp4",
+            mimeType: "video/mp4",
+            arguments: [
+                "-c:v", "libx264",
+                "-preset", "ultrafast",
+                "-crf", "23",
+                "-an",
+                "-movflags", "+faststart"
+            ]
+        });
 
-        if (!file) return;
-
-        const choice = prompt(
-            "VIDEO EDITOR\n\n" +
-            "1 = Compress Video\n" +
-            "2 = Extract Audio (M4A)\n" +
-            "3 = Mute Video\n\n" +
-            "Enter 1, 2 or 3:"
-        );
-
-        if (!["1", "2", "3"].includes(choice)) {
-
-            alert("Please choose 1, 2 or 3.");
-
-            return;
-        }
-
-        try {
-
-            /* COMPRESS VIDEO */
-
-            if (choice === "1") {
-
-                await processVideo(
-                    file,
-                    [
-                        "-vf", "scale=640:-2",
-                        "-c:v", "libx264",
-                        "-preset", "ultrafast",
-                        "-crf", "30",
-                        "-threads", "1",
-                        "-c:a", "aac",
-                        "-b:a", "96k"
-                    ],
-                    "compressed-video.mp4",
-                    "video/mp4"
-                );
-
-            }
-
-            /* EXTRACT AUDIO */
-
-            else if (choice === "2") {
-
-                await processVideo(
-                    file,
-                    [
-                        "-vn",
-                        "-c:a", "aac",
-                        "-b:a", "128k"
-                    ],
-                    "extracted-audio.m4a",
-                    "audio/mp4"
-                );
-
-            }
-
-            /* MUTE VIDEO */
-
-            else if (choice === "3") {
-
-                await processVideo(
-                    file,
-                    [
-                        "-an",
-                        "-c:v", "libx264",
-                        "-preset", "ultrafast",
-                        "-crf", "28",
-                        "-threads", "1"
-                    ],
-                    "muted-video.mp4",
-                    "video/mp4"
-                );
-            }
-
-        } catch (error) {
-
-            showVideoError(error, "Video Editor");
-        }
-    };
-
-    input.click();
+    } else {
+        alert("Please choose 1, 2 or 3.");
+    }
 }
 
+/* =========================================
+   9. VIDEO ENGINE INFORMATION
+========================================= */
 
-/* 8. READY */
+function getVideoEngineStatus() {
+    if (videoEngine) {
+        return "Video engine is ready.";
+    }
 
-console.log(
-    "World Online Tools Video System Ready."
-);
-                
-    
+    if (videoEngineLoading) {
+        return "Video engine is loading.";
+    }
+
+    return "Video engine has not been loaded yet.";
+}
+
+console.log("World Online Tools Video Tools loaded.");
