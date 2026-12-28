@@ -1,530 +1,434 @@
-<!DOCTYPE html><html lang="en"><head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>World Online Tools - Free Online Tools & Faheem AI</title>
 
-<meta name="description" content="World Online Tools offers image editing, PDF conversion, video tools, QR codes, translation, currency tools, SEO tools and Faheem AI.">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<meta name="keywords" content="World Online Tools, Faheem AI, online tools, image compressor, PDF converter, video converter, QR generator, currency converter, translation">
+<title>World Online Tools | Faheem AI</title>
 
+<meta name="description" content="World Online Tools - Free online tools, AI assistant, image, PDF, video, audio and productivity tools.">
 <meta name="author" content="Faheem Baloch">
 <meta name="theme-color" content="#0756d8">
 
 <meta property="og:title" content="World Online Tools">
-<meta property="og:description" content="Your world of useful online tools and AI assistance.">
-<meta property="og:type" content="website">
+<meta property="og:description" content="Your world of online tools and intelligent AI assistance.">
 
 <link rel="stylesheet" href="style.css">
 
-<!-- PDF Libraries -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
-<!-- FFmpeg Library -->
 <script src="ffmpeg/ffmpeg.js"></script>
 
-<!-- Main JavaScript Files -->
 <script src="script.js" defer></script>
 <script src="video-tools.js" defer></script>
 
 <style>
+/* FAHEEM AI MODERN CHAT */
+
+.ai-section {
+    background: white;
+    padding: 24px;
+    border-radius: 20px;
+    box-shadow: 0 8px 30px rgba(0,40,100,.09);
+    margin-bottom: 35px;
+}
+
+.ai-heading {
+    text-align: center;
+    color: #092b60;
+    font-size: 28px;
+}
+
+.ai-description {
+    text-align: center;
+    color: #687891;
+    margin: 8px 0 18px;
+}
+
+.ai-status {
+    text-align: center;
+    font-size: 13px;
+    color: #687891;
+    margin-bottom: 12px;
+}
+
+.ai-chat-box {
+    height: 390px;
+    overflow-y: auto;
+    background: #f3f7ff;
+    border: 1px solid #d5dfed;
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 14px;
+}
+
+.ai-message {
+    padding: 12px 15px;
+    border-radius: 15px;
+    margin-bottom: 12px;
+    max-width: 88%;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.6;
+}
+
+.ai-user {
+    background: #0756d8;
+    color: white;
+    margin-left: auto;
+}
+
+.ai-bot {
+    background: white;
+    color: #24324a;
+    border: 1px solid #d5dfed;
+    margin-right: auto;
+}
+
+.ai-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 9px;
+}
+
+.ai-actions button {
+    min-height: 34px;
+    width: auto;
+    padding: 6px 11px;
+    font-size: 12px;
+}
+
+.ai-composer {
+    display: flex;
+    gap: 9px;
+    align-items: stretch;
+}
+
+.ai-composer textarea {
+    flex: 1;
+    min-height: 58px;
+    resize: vertical;
+    margin: 0;
+}
+
+.ai-send {
+    width: 100px;
+}
+
+.ai-tools {
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap;
+    margin: 12px 0;
+}
+
+.ai-tools button {
+    width: auto;
+    min-height: 42px;
+    padding: 9px 13px;
+    font-size: 13px;
+}
+
+.ai-tools input {
+    display: none;
+}
+
+.ai-preview {
+    display: none;
+    padding: 10px;
+    background: #f3f7ff;
+    border-radius: 12px;
+    margin-bottom: 12px;
+}
+
+.ai-preview img {
+    max-width: 120px;
+    max-height: 120px;
+    border-radius: 10px;
+    display: block;
+    margin-bottom: 8px;
+}
+
+.ai-note {
+    text-align: center;
+    color: #687891;
+    font-size: 12px;
+    margin-top: 12px;
+}
+
+.ai-loading {
+    opacity: .7;
+}
+
+@media(max-width:600px) {
     .ai-section {
-        background: #fff;
-        padding: 30px 20px;
-        border-radius: 18px;
-        box-shadow: 0 8px 25px rgba(0, 40, 100, .09);
-        margin-bottom: 35px;
-    }
-
-    .ai-heading {
-        text-align: center;
-        color: #092b60;
-        margin-bottom: 8px;
-    }
-
-    .ai-description {
-        text-align: center;
-        color: #687891;
-        margin-bottom: 20px;
-    }
-
-    .ai-status {
-        text-align: center;
-        font-size: 14px;
-        margin-bottom: 15px;
-        color: #687891;
+        padding: 15px;
     }
 
     .ai-chat-box {
-        background: #f3f7ff;
-        border: 1px solid #d5dfed;
-        border-radius: 12px;
-        min-height: 180px;
-        max-height: 350px;
-        overflow-y: auto;
-        padding: 15px;
-        margin-bottom: 15px;
+        height: 350px;
+    }
+
+    .ai-composer {
+        flex-direction: column;
+    }
+
+    .ai-send {
+        width: 100%;
     }
 
     .ai-message {
-        padding: 12px 15px;
-        border-radius: 12px;
-        margin-bottom: 12px;
-        max-width: 90%;
-        white-space: pre-wrap;
-        overflow-wrap: anywhere;
+        max-width: 96%;
     }
-
-    .ai-user {
-        background: #0756d8;
-        color: white;
-        margin-left: auto;
-    }
-
-    .ai-bot {
-        background: white;
-        color: #24324a;
-        border: 1px solid #d5dfed;
-        margin-right: auto;
-    }
-
-    .ai-form {
-        display: flex;
-        gap: 10px;
-        align-items: stretch;
-    }
-
-    .ai-form textarea {
-        flex: 1;
-        min-height: 55px;
-        resize: vertical;
-        margin: 0;
-    }
-
-    .ai-form button {
-        width: 120px;
-        min-height: 55px;
-    }
-
-    .ai-note {
-        font-size: 12px;
-        color: #687891;
-        margin-top: 12px;
-        text-align: center;
-    }
-
-    .tool-card {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        text-align: center;
-        gap: 7px;
-    }
-
-    .tool-icon {
-        font-size: 27px;
-    }
-
-    .tool-card small {
-        font-size: 12px;
-        font-weight: normal;
-        opacity: .9;
-    }
-
-    .info-card {
-        background: white;
-        padding: 25px;
-        border-radius: 16px;
-        box-shadow: 0 8px 25px rgba(0, 40, 100, .09);
-        margin-bottom: 25px;
-        text-align: center;
-    }
-
-    .info-card h2 {
-        color: #092b60;
-        margin-bottom: 10px;
-    }
-
-    .info-card p {
-        color: #687891;
-    }
-
-    .footer-links {
-        margin-top: 12px;
-    }
-
-    .footer-links a {
-        display: inline-block;
-        margin: 5px 8px;
-    }
-
-    @media (max-width: 600px) {
-        .ai-form {
-            flex-direction: column;
-        }
-
-        .ai-form button {
-            width: 100%;
-        }
-
-        .ai-section {
-            padding: 20px 14px;
-        }
-    }
+}
 </style>
+</head>
 
-</head><body><!-- HEADER -->
+<body>
 
 <header id="home">
     <h1>🌍 World Online Tools</h1>
     <p>Your World of Free Online Tools & Smart AI Assistance</p>
 </header>
 
-
-<!-- NAVIGATION -->
-
-<nav class="site-nav" aria-label="Main navigation">
+<nav class="site-nav">
     <a href="#home">Home</a>
     <a href="#ai">Faheem AI</a>
     <a href="#tools">All Tools</a>
-    <a href="#video">Video Tools</a>
+    <a href="#video">Video</a>
     <a href="#premium">Premium</a>
     <a href="#about">About</a>
     <a href="#contact">Contact</a>
 </nav>
 
-
 <main>
 
-    <!-- WELCOME -->
+<section class="welcome">
+    <h2>Welcome to World Online Tools</h2>
+    <p>
+        Your digital world of useful online tools,
+        intelligent AI assistance and productivity.
+    </p>
+</section>
 
-    <section class="welcome">
-        <h2>Welcome to World Online Tools</h2>
+<!-- FAHEEM AI -->
 
-        <p>
-            Discover useful tools for images, videos, PDFs, text,
-            translation, business and everyday digital tasks.
-        </p>
-    </section>
+<section class="ai-section" id="ai">
 
+    <h2 class="ai-heading">🤖 Faheem AI</h2>
 
-    <!-- FAHEEM AI -->
+    <p class="ai-description">
+        Ask anything. Get help, explanations and intelligent assistance.
+    </p>
 
-    <section class="ai-section" id="ai">
+    <div id="aiStatus" class="ai-status">
+        Checking AI connection...
+    </div>
 
-        <h2 class="ai-heading">🤖 Faheem AI Assistant</h2>
-
-        <p class="ai-description">
-            Ask questions, get explanations and receive help with everyday tasks.
-        </p>
-
-        <div class="ai-status" id="aiStatus" aria-live="polite">
-            Checking AI connection...
+    <div id="aiChatBox" class="ai-chat-box" aria-live="polite">
+        <div class="ai-message ai-bot">
+            السلام علیکم! Welcome to Faheem AI.
+            How can I help you today?
         </div>
+    </div>
 
-        <div
-            class="ai-chat-box"
-            id="aiChatBox"
-            aria-live="polite"
-            aria-label="AI conversation"
-        >
-            <div class="ai-message ai-bot">
-                Hello! Welcome to Faheem AI. How can I help you today?
-            </div>
-        </div>
-
-        <form class="ai-form" id="aiChatForm">
-
-            <textarea
-                id="aiMessage"
-                placeholder="Type your message here..."
-                aria-label="Your message"
-                required
-                maxlength="4000"
-            ></textarea>
-
-            <button type="submit" id="aiSendButton">
-                Send ➤
-            </button>
-
-        </form>
-
-        <p class="ai-note">
-            Please do not share passwords, private information or sensitive details.
-        </p>
-
-    </section>
-
-
-    <!-- ALL TOOLS -->
-
-    <section id="tools">
-
-        <h2>🧰 All Online Tools</h2>
-
-        <p>
-            Select a tool to start using it.
-        </p>
-
-        <input
-            type="search"
-            id="toolSearch"
-            placeholder="🔍 Search tools..."
-            aria-label="Search online tools"
-        >
-
-        <div class="tools" id="toolsGrid">
-
-            <button class="tool-card" onclick="clearPhoto()">
-                <span class="tool-icon">🖼️</span>
-                Photo Cleaner
-                <small>Re-export an image as JPEG</small>
-            </button>
-
-            <button class="tool-card" onclick="compressImage()">
-                <span class="tool-icon">📦</span>
-                Image Compressor
-                <small>Reduce image file size</small>
-            </button>
+    <div id="aiPreview" class="ai-preview"></div>
 
-            <button class="tool-card" onclick="enhanceImage()">
-                <span class="tool-icon">✨</span>
-                Image Enhancer
-                <small>Adjust image appearance</small>
-            </button>
+    <div class="ai-tools">
 
-            <button class="tool-card" onclick="pdfConvert()">
-                <span class="tool-icon">📄</span>
-                PDF Converter
-                <small>Images to PDF or PDF to images</small>
-            </button>
+        <button type="button" onclick="document.getElementById('cameraInput').click()">
+            📷 Camera
+        </button>
 
-            <button class="tool-card" onclick="removeBackground()">
-                <span class="tool-icon">✂️</span>
-                Background Remover
-                <small>Remove image background</small>
-            </button>
+        <button type="button" onclick="document.getElementById('imageInput').click()">
+            🖼️ Gallery
+        </button>
 
-            <button class="tool-card" onclick="resizeImage()">
-                <span class="tool-icon">📐</span>
-                Image Resizer
-                <small>Change image dimensions</small>
-            </button>
+        <button type="button" onclick="document.getElementById('fileInput').click()">
+            📎 File / PDF
+        </button>
 
-            <button class="tool-card" onclick="countWords()">
-                <span class="tool-icon">📝</span>
-                Word Counter
-                <small>Count words and characters</small>
-            </button>
+        <button type="button" id="voiceButton">
+            🎙️ Speak
+        </button>
 
-            <button class="tool-card" onclick="convertLanguage()">
-                <span class="tool-icon">🌐</span>
-                Language Translator
-                <small>Translate text using Google Translate</small>
-            </button>
+        <button type="button" id="clearChatButton">
+            🗑️ New Chat
+        </button>
 
-            <button class="tool-card" onclick="generateQR()">
-                <span class="tool-icon">🔳</span>
-                QR Code Generator
-                <small>Create a QR code</small>
-            </button>
+        <input id="cameraInput" type="file"
+            accept="image/*" capture="environment">
 
-            <button class="tool-card" onclick="convertCurrency()">
-                <span class="tool-icon">💱</span>
-                Currency Converter
-                <small>Find currency conversion rates</small>
-            </button>
+        <input id="imageInput" type="file"
+            accept="image/jpeg,image/png,image/webp">
 
-            <button class="tool-card" onclick="formatCode()">
-                <span class="tool-icon">💻</span>
-                Code Formatter
-                <small>Basic code formatting</small>
-            </button>
+        <input id="fileInput" type="file"
+            accept=".pdf,application/pdf,image/jpeg,image/png,image/webp">
 
-            <button class="tool-card" onclick="generateMeta()">
-                <span class="tool-icon">🔎</span>
-                SEO Meta Generator
-                <small>Create basic SEO meta tags</small>
-            </button>
+    </div>
 
-        </div>
+    <form id="aiChatForm" class="ai-composer">
 
-    </section>
+        <textarea
+            id="aiMessage"
+            placeholder="Type your message..."
+            maxlength="4000"
+            aria-label="Your message"
+        ></textarea>
 
+        <button class="ai-send" id="aiSendButton" type="submit">
+            Send ➤
+        </button>
 
-    <!-- VIDEO TOOLS -->
+    </form>
 
-    <section id="video">
+    <p class="ai-note">
+        You can send text, images and PDF files.
+        Do not share passwords or confidential information.
+    </p>
 
-        <h2>🎬 Video Tools</h2>
+</section>
 
-        <p>
-            Convert videos, compress files and extract audio.
-            Processing happens in your browser using FFmpeg.
-        </p>
+<!-- ALL TOOLS -->
 
-        <div class="tools">
+<section id="tools">
 
-            <button class="tool-card" onclick="convertVideo()">
-                <span class="tool-icon">🎞️</span>
-                Video Converter
-                <small>Convert MP4 and WebM</small>
-            </button>
+    <h2>🧰 All Online Tools</h2>
 
-            <button class="tool-card" onclick="editVideo()">
-                <span class="tool-icon">🎬</span>
-                Video Editor
-                <small>Compress, extract audio or mute</small>
-            </button>
+    <p>Select a tool to get started.</p>
 
-        </div>
+    <input
+        type="search"
+        id="toolSearch"
+        placeholder="🔍 Search tools..."
+        aria-label="Search tools"
+    >
 
-    </section>
+    <div class="tools" id="toolsGrid">
 
+        <button class="tool-card" onclick="clearPhoto()">
+            🖼️ Photo Cleaner
+        </button>
 
-    <!-- WORKSPACE -->
+        <button class="tool-card" onclick="compressImage()">
+            📦 Image Compressor
+        </button>
 
-    <section id="workspace">
+        <button class="tool-card" onclick="enhanceImage()">
+            ✨ Image Enhancer
+        </button>
 
-        <h2>🛠️ Your Workspace</h2>
+        <button class="tool-card" onclick="pdfConvert()">
+            📄 PDF Converter
+        </button>
 
-        <p>
-            Your selected tools can display their results and downloads here
-            when supported.
-        </p>
+        <button class="tool-card" onclick="removeBackground()">
+            ✂️ Background Remover
+        </button>
 
-    </section>
+        <button class="tool-card" onclick="resizeImage()">
+            📐 Image Resizer
+        </button>
 
+        <button class="tool-card" onclick="countWords()">
+            📝 Word Counter
+        </button>
 
-    <!-- PREMIUM -->
+        <button class="tool-card" onclick="convertLanguage()">
+            🌐 Language Translator
+        </button>
 
-    <section id="premium" class="info-card">
+        <button class="tool-card" onclick="generateQR()">
+            🔳 QR Generator
+        </button>
 
-        <h2>⭐ Premium Features</h2>
+        <button class="tool-card" onclick="convertCurrency()">
+            💱 Currency Converter
+        </button>
 
-        <p>
-            Premium services may be introduced in the future.
-            Core free tools will remain available.
-        </p>
+        <button class="tool-card" onclick="formatCode()">
+            💻 Code Formatter
+        </button>
 
-        <p>
-            Any future subscription or payment option will clearly
-            display its price and included features before purchase.
-        </p>
+        <button class="tool-card" onclick="generateMeta()">
+            🔎 SEO Meta Generator
+        </button>
 
-    </section>
+    </div>
 
+</section>
 
-    <!-- OFFERS -->
+<!-- VIDEO TOOLS -->
 
-    <section id="offers" class="info-card">
+<section id="video">
 
-        <h2>🎁 Offers & Updates</h2>
+    <h2>🎬 Video Tools</h2>
 
-        <p>
-            New tools and improvements will be introduced as the platform grows.
-        </p>
+    <p>Convert, compress and process videos.</p>
 
-    </section>
+    <div class="tools">
 
+        <button class="tool-card" onclick="convertVideo()">
+            🎞️ Video Converter
+        </button>
 
-    <!-- ADVERTISING -->
+        <button class="tool-card" onclick="editVideo()">
+            🎬 Video Editor
+        </button>
 
-    <section id="advertising" class="info-card">
+    </div>
 
-        <h2>📢 Advertising</h2>
+</section>
 
-        <p>
-            Advertising opportunities may become available in the future.
-            Advertisements will be kept separate from tool results.
-        </p>
+<section id="workspace">
+    <h2>🛠️ Your Workspace</h2>
+    <p>Tool results and downloads will appear here when supported.</p>
+</section>
 
-    </section>
+<section id="premium" class="info-card">
+    <h2>⭐ Premium Features</h2>
+    <p>Premium services are planned. Prices and limits will be displayed clearly before purchase.</p>
+</section>
 
+<section id="offers" class="info-card">
+    <h2>🎁 Offers & Updates</h2>
+    <p>New tools and improvements will be introduced as the platform grows.</p>
+</section>
 
-    <!-- ABOUT -->
+<section id="advertising" class="info-card">
+    <h2>📢 Advertising</h2>
+    <p>Advertising opportunities may become available in the future.</p>
+</section>
 
-    <section id="about" class="info-card">
+<section id="about" class="info-card">
+    <h2>🌍 About World Online Tools</h2>
+    <p>A digital platform bringing useful tools and AI assistance together.</p>
+    <p>Created by Faheem Baloch.</p>
+</section>
 
-        <h2>🌍 About World Online Tools</h2>
+<section id="contact" class="info-card">
+    <h2>📩 Contact</h2>
+    <p>Official support details will be added when available.</p>
+</section>
 
-        <p>
-            World Online Tools is a digital platform designed to bring
-            useful online tools and AI assistance together in one place.
-        </p>
+<section id="privacy" class="info-card">
+    <h2>🔒 Privacy Policy</h2>
+    <p>Some tools process files in your browser. Other tools may use external services.</p>
+    <p>Do not upload confidential information.</p>
+</section>
 
-        <p>
-            Created by Faheem Baloch.
-        </p>
-
-    </section>
-
-
-    <!-- CONTACT -->
-
-    <section id="contact" class="info-card">
-
-        <h2>📩 Contact</h2>
-
-        <p>
-            For questions, suggestions or support, contact the website owner.
-        </p>
-
-        <p>
-            Contact details will be added when an official support address is ready.
-        </p>
-
-    </section>
-
-
-    <!-- PRIVACY -->
-
-    <section id="privacy" class="info-card">
-
-        <h2>🔒 Privacy Policy</h2>
-
-        <p>
-            Some tools process files directly in your browser.
-            Other tools may connect to external services.
-        </p>
-
-        <p>
-            Do not upload confidential documents or share sensitive
-            personal information with online services.
-        </p>
-
-    </section>
-
-
-    <!-- TERMS -->
-
-    <section id="terms" class="info-card">
-
-        <h2>📜 Terms of Use</h2>
-
-        <p>
-            Use the tools responsibly. Results may depend on your browser,
-            device, internet connection and third-party services.
-        </p>
-
-        <p>
-            This platform does not guarantee that every tool will support
-            every file type or device.
-        </p>
-
-    </section>
+<section id="terms" class="info-card">
+    <h2>📜 Terms of Use</h2>
+    <p>Use the platform responsibly. Results depend on device, browser and supported services.</p>
+</section>
 
 </main>
 
-
-<!-- FOOTER -->
-
 <footer>
-
-    <p>
-        © <span id="currentYear"></span> World Online Tools.
-        All Rights Reserved.
-    </p>
+    <p>© <span id="currentYear"></span> World Online Tools. All Rights Reserved.</p>
 
     <div class="footer-links">
         <a href="#home">Home</a>
@@ -534,153 +438,478 @@
         <a href="#contact">Contact</a>
     </div>
 
-    <p>
-        Powered by Faheem AI
-    </p>
-
+    <p>Powered by Faheem AI</p>
 </footer>
-
 
 <!-- FAHEEM AI CONNECTION -->
 
 <script>
-    "use strict";
+"use strict";
 
-    const FAHEEM_AI_ENDPOINT =
-        "https://faheem-ai-api.fb847080.workers.dev/chat";
+const FAHEEM_AI_ENDPOINT =
+"https://faheem-ai-api.fb847080.workers.dev/chat";
 
-    const aiForm = document.getElementById("aiChatForm");
-    const aiMessage = document.getElementById("aiMessage");
-    const aiChatBox = document.getElementById("aiChatBox");
-    const aiStatus = document.getElementById("aiStatus");
-    const aiSendButton = document.getElementById("aiSendButton");
+const aiForm = document.getElementById("aiChatForm");
+const aiMessage = document.getElementById("aiMessage");
+const aiChatBox = document.getElementById("aiChatBox");
+const aiStatus = document.getElementById("aiStatus");
+const aiSendButton = document.getElementById("aiSendButton");
 
-    function addAIMessage(message, type) {
+const cameraInput = document.getElementById("cameraInput");
+const imageInput = document.getElementById("imageInput");
+const fileInput = document.getElementById("fileInput");
+const aiPreview = document.getElementById("aiPreview");
 
-        const item = document.createElement("div");
+let aiHistory = [];
+let selectedImage = null;
+let selectedFile = null;
 
-        item.className =
-            "ai-message " +
-            (type === "user" ? "ai-user" : "ai-bot");
+const MAX_IMAGE_SIZE = 6 * 1024 * 1024;
+const MAX_FILE_SIZE = 8 * 1024 * 1024;
 
-        item.textContent = message;
+/* MESSAGE DISPLAY */
 
-        aiChatBox.appendChild(item);
+function addAIMessage(message, type) {
 
-        aiChatBox.scrollTop = aiChatBox.scrollHeight;
+    const wrapper = document.createElement("div");
+
+    const item = document.createElement("div");
+    item.className = "ai-message " +
+        (type === "user" ? "ai-user" : "ai-bot");
+
+    item.textContent = message;
+    wrapper.appendChild(item);
+
+    if (type === "bot") {
+
+        const actions = document.createElement("div");
+        actions.className = "ai-actions";
+
+        const copy = document.createElement("button");
+        copy.type = "button";
+        copy.textContent = "📋 Copy";
+
+        copy.onclick = async () => {
+            try {
+                await navigator.clipboard.writeText(message);
+                copy.textContent = "Copied!";
+            } catch {
+                alert("Copy is not available in this browser.");
+            }
+        };
+
+        const listen = document.createElement("button");
+        listen.type = "button";
+        listen.textContent = "🔊 Listen";
+
+        listen.onclick = () => speakAI(message);
+
+        actions.append(copy, listen);
+        wrapper.appendChild(actions);
     }
 
-    aiForm.addEventListener("submit", async function (event) {
+    aiChatBox.appendChild(wrapper);
+    aiChatBox.scrollTop = aiChatBox.scrollHeight;
 
-        event.preventDefault();
+    return wrapper;
+}
 
-        const message = aiMessage.value.trim();
+/* VOICE OUTPUT */
 
-        if (!message) {
-            return;
+function speakAI(text) {
+
+    if (!("speechSynthesis" in window)) {
+        alert("Voice output is not supported by this browser.");
+        return;
+    }
+
+    window.speechSynthesis.cancel();
+
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = "en-US";
+    utterance.rate = 1;
+
+    window.speechSynthesis.speak(utterance);
+}
+
+/* FILE TO BASE64 */
+
+function readAsDataURL(file) {
+
+    return new Promise((resolve, reject) => {
+
+        const reader = new FileReader();
+
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error("Could not read file."));
+
+        reader.readAsDataURL(file);
+    });
+}
+
+/* ATTACHMENT PREVIEW */
+
+function updatePreview() {
+
+    aiPreview.innerHTML = "";
+
+    if (!selectedImage && !selectedFile) {
+        aiPreview.style.display = "none";
+        return;
+    }
+
+    aiPreview.style.display = "block";
+
+    if (selectedImage) {
+
+        const img = document.createElement("img");
+        img.src = selectedImage.preview;
+        aiPreview.appendChild(img);
+
+        const label = document.createElement("p");
+        label.textContent = "Image: " + selectedImage.name;
+        aiPreview.appendChild(label);
+    }
+
+    if (selectedFile) {
+
+        const label = document.createElement("p");
+        label.textContent = "File: " + selectedFile.name;
+        aiPreview.appendChild(label);
+    }
+
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.textContent = "Remove attachment";
+
+    remove.onclick = () => {
+        selectedImage = null;
+        selectedFile = null;
+        cameraInput.value = "";
+        imageInput.value = "";
+        fileInput.value = "";
+        updatePreview();
+    };
+
+    aiPreview.appendChild(remove);
+}
+
+/* IMAGE SELECTION */
+
+async function selectImage(file) {
+
+    if (!file) return;
+
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+        alert("Please select a JPG, PNG or WebP image.");
+        return;
+    }
+
+    if (file.size > MAX_IMAGE_SIZE) {
+        alert("Image must be smaller than 6 MB.");
+        return;
+    }
+
+    try {
+        const data = await readAsDataURL(file);
+
+        selectedImage = {
+            name: file.name,
+            data: data,
+            preview: data
+        };
+
+        selectedFile = null;
+        updatePreview();
+
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+cameraInput.addEventListener("change", () => {
+    selectImage(cameraInput.files[0]);
+});
+
+imageInput.addEventListener("change", () => {
+    selectImage(imageInput.files[0]);
+});
+
+/* DOCUMENT SELECTION */
+
+fileInput.addEventListener("change", async () => {
+
+    const file = fileInput.files[0];
+    if (!file) return;
+
+    const allowed = [
+        "application/pdf",
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+    ];
+
+    if (!allowed.includes(file.type)) {
+        alert("Supported files: PDF, JPG, PNG and WebP.");
+        fileInput.value = "";
+        return;
+    }
+
+    if (file.size > MAX_FILE_SIZE) {
+        alert("File must be smaller than 8 MB.");
+        fileInput.value = "";
+        return;
+    }
+
+    try {
+
+        const data = await readAsDataURL(file);
+
+        selectedFile = {
+            name: file.name,
+            mimeType: file.type,
+            data: data
+        };
+
+        selectedImage = null;
+        updatePreview();
+
+    } catch (error) {
+        alert(error.message);
+    }
+});
+
+/* SEND MESSAGE */
+
+aiForm.addEventListener("submit", async (event) => {
+
+    event.preventDefault();
+
+    const message = aiMessage.value.trim();
+
+    if (!message && !selectedImage && !selectedFile) {
+        return;
+    }
+
+    if (message.length > 4000) {
+        alert("Please keep your message under 4000 characters.");
+        return;
+    }
+
+    addAIMessage(
+        message || "Please analyze my attachment.",
+        "user"
+    );
+
+    const requestHistory = aiHistory.slice(-12);
+
+    aiHistory.push({
+        role: "user",
+        content: message || "Please analyze my attachment."
+    });
+
+    aiMessage.value = "";
+
+    aiSendButton.disabled = true;
+    aiSendButton.textContent = "Waiting...";
+
+    aiStatus.textContent = "Faheem AI is thinking...";
+
+    try {
+
+        const body = {
+            message: message,
+            history: requestHistory
+        };
+
+        if (selectedImage) {
+            body.image = {
+                data: selectedImage.data,
+                mimeType: selectedImage.data.split(";")[0].split(":")[1]
+            };
         }
 
-        if (message.length > 4000) {
-            alert("Please keep your message under 4000 characters.");
-            return;
+        if (selectedFile) {
+            body.file = {
+                filename: selectedFile.name,
+                mimeType: selectedFile.mimeType,
+                data: selectedFile.data
+            };
         }
 
-        addAIMessage(message, "user");
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 60000);
 
-        aiMessage.value = "";
-        aiSendButton.disabled = true;
-        aiSendButton.textContent = "Please wait...";
-        aiStatus.textContent = "Faheem AI is thinking...";
+        let response;
 
         try {
-
-            const response = await fetch(FAHEEM_AI_ENDPOINT, {
-
+            response = await fetch(FAHEEM_AI_ENDPOINT, {
                 method: "POST",
-
                 headers: {
                     "Content-Type": "application/json"
                 },
-
-                body: JSON.stringify({
-                    message: message
-                })
-
+                body: JSON.stringify(body),
+                signal: controller.signal
             });
-
-            let data;
-
-            try {
-                data = await response.json();
-            } catch (jsonError) {
-                throw new Error("The AI server returned an invalid response.");
-            }
-
-            if (!response.ok || !data.success) {
-
-                throw new Error(
-                    data.error || "AI service is temporarily unavailable."
-                );
-
-            }
-
-            const reply =
-                typeof data.reply === "string"
-                    ? data.reply
-                    : "The AI returned an empty response.";
-
-            addAIMessage(reply, "bot");
-
-            aiStatus.textContent = "Faheem AI is connected.";
-
-        } catch (error) {
-
-            console.error("Faheem AI error:", error);
-
-            addAIMessage(
-                "Sorry, I could not connect to Faheem AI. Please check your internet connection and try again.",
-                "bot"
-            );
-
-            aiStatus.textContent = "AI connection problem.";
-
         } finally {
-
-            aiSendButton.disabled = false;
-            aiSendButton.textContent = "Send ➤";
-
-            aiMessage.focus();
-
+            clearTimeout(timeout);
         }
 
-    });
+        const data = await response.json();
 
+        if (!response.ok || !data.success) {
+            throw new Error(
+                data.error || "AI service returned an error."
+            );
+        }
 
-    document.getElementById("currentYear").textContent =
-        new Date().getFullYear();
+        const reply = data.reply || "No response received.";
 
+        addAIMessage(reply, "bot");
 
-    /* TOOL SEARCH */
-
-    const toolSearch = document.getElementById("toolSearch");
-
-    toolSearch.addEventListener("input", function () {
-
-        const searchText = this.value.toLowerCase().trim();
-
-        const toolCards =
-            document.querySelectorAll("#toolsGrid .tool-card");
-
-        toolCards.forEach(function (card) {
-
-            const text = card.textContent.toLowerCase();
-
-            card.style.display =
-                text.includes(searchText) ? "" : "none";
-
+        aiHistory.push({
+            role: "assistant",
+            content: reply
         });
 
+        aiHistory = aiHistory.slice(-12);
+
+        aiStatus.textContent = "Faheem AI connected.";
+
+        selectedImage = null;
+        selectedFile = null;
+
+        cameraInput.value = "";
+        imageInput.value = "";
+        fileInput.value = "";
+
+        updatePreview();
+
+    } catch (error) {
+
+        console.error("Faheem AI error:", error);
+
+        let message = error.message;
+
+        if (error.name === "AbortError") {
+            message = "The request timed out. Please try again.";
+        }
+
+        aiStatus.textContent = "AI connection problem.";
+
+        addAIMessage(
+            "Faheem AI error: " + message,
+            "bot"
+        );
+
+    } finally {
+
+        aiSendButton.disabled = false;
+        aiSendButton.textContent = "Send ➤";
+
+        aiMessage.focus();
+    }
+
+});
+
+/* VOICE INPUT */
+
+const voiceButton = document.getElementById("voiceButton");
+
+const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+if (SpeechRecognition) {
+
+    const recognition = new SpeechRecognition();
+
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    recognition.lang = "ur-PK";
+
+    voiceButton.addEventListener("click", () => {
+
+        try {
+            recognition.start();
+            voiceButton.textContent = "🎙️ Listening...";
+        } catch {
+            aiStatus.textContent = "Voice recognition is busy.";
+        }
     });
+
+    recognition.onresult = (event) => {
+
+        const spokenText =
+            event.results[0][0].transcript;
+
+        aiMessage.value = spokenText;
+        aiMessage.focus();
+
+        voiceButton.textContent = "🎙️ Speak";
+    };
+
+    recognition.onerror = () => {
+        voiceButton.textContent = "🎙️ Speak";
+        aiStatus.textContent = "Voice recognition unavailable.";
+    };
+
+    recognition.onend = () => {
+        voiceButton.textContent = "🎙️ Speak";
+    };
+
+} else {
+
+    voiceButton.addEventListener("click", () => {
+        alert("Voice input is not supported in this browser.");
+    });
+}
+
+/* NEW CHAT */
+
+document.getElementById("clearChatButton").addEventListener("click", () => {
+
+    if (!confirm("Start a new chat? The current conversation will be cleared.")) {
+        return;
+    }
+
+    aiHistory = [];
+    selectedImage = null;
+    selectedFile = null;
+
+    aiChatBox.innerHTML = "";
+
+    addAIMessage(
+        "Welcome to Faheem AI. How can I help you?",
+        "bot"
+    );
+
+    updatePreview();
+});
+
+/* YEAR */
+
+document.getElementById("currentYear").textContent =
+    new Date().getFullYear();
+
+/* TOOL SEARCH */
+
+document.getElementById("toolSearch").addEventListener("input", function() {
+
+    const query = this.value.toLowerCase().trim();
+
+    document.querySelectorAll("#toolsGrid .tool-card").forEach(card => {
+
+        card.style.display =
+            card.textContent.toLowerCase().includes(query)
+            ? ""
+            : "none";
+    });
+});
+
+/* INITIAL STATUS */
+
+aiStatus.textContent = "Ready to connect to Faheem AI.";
 
 </script>
 
