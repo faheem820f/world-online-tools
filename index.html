@@ -8,10 +8,9 @@
 
     <meta name="description" content="World Online Tools - Free online image, text, code, PDF and video tools with Faheem AI.">
     <meta name="author" content="Faheem Baloch">
-    <meta name="theme-color" content="#101827">
+    <meta name="theme-color" content="#2563eb">
 
     <link rel="stylesheet" href="./style.css">
-    <link rel="stylesheet" href="./ai-chat.css">
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
@@ -45,9 +44,14 @@
         <section id="home" class="hero-section section-padding">
             <div class="section-container">
                 <div class="hero-content">
-                    <p class="hero-tagline">Your Digital World, One Platform</p>
 
-                    <h1>Welcome to World Online Tools</h1>
+                    <p class="hero-tagline">
+                        Your Digital World, One Platform
+                    </p>
+
+                    <h1>
+                        Welcome to World Online Tools
+                    </h1>
 
                     <p>
                         Discover useful online tools for images, text, code,
@@ -55,19 +59,26 @@
                     </p>
 
                     <div class="hero-buttons">
-                        <a href="#tools" class="btn primary-btn">Explore Tools</a>
-                        <a href="#faheem-ai" class="btn secondary-btn">Talk to Faheem AI</a>
+                        <a href="#tools" class="btn btn-primary">
+                            Explore Tools
+                        </a>
+
+                        <a href="#faheem-ai" class="btn btn-secondary">
+                            Talk to Faheem AI
+                        </a>
                     </div>
+
                 </div>
             </div>
         </section>
 
+
         <!-- FAHEEM AI -->
-        <section id="faheem-ai" class="ai-chat-section section-padding">
+        <section id="faheem-ai" class="ai-section section-padding">
             <div class="section-container">
 
                 <div class="section-title">
-                    <h2>Faheem AI</h2>
+                    <h2 class="ai-heading">Faheem AI</h2>
                     <p>Your intelligent multilingual AI assistant.</p>
                 </div>
 
@@ -76,7 +87,9 @@
                     <div class="ai-chat-header">
                         <div>
                             <h2>Faheem AI Assistant</h2>
-                            <span id="aiStatus" role="status">Ready to chat</span>
+                            <span id="aiStatus" role="status">
+                                Ready to chat
+                            </span>
                         </div>
 
                         <button type="button" id="clearChatButton">
@@ -86,19 +99,20 @@
 
                     <div
                         id="aiChatBox"
+                        class="ai-chat-box"
                         role="log"
                         aria-live="polite"
                         aria-label="Chat messages"
                     >
-                        <div class="ai-message assistant">
+                        <div class="ai-message ai-bot">
                             السلام علیکم! Welcome to Faheem AI.
                             How can I help you today?
                         </div>
                     </div>
 
-                    <div id="aiPreview"></div>
+                    <div id="aiPreview" class="ai-preview"></div>
 
-                    <form id="aiForm" class="ai-chat-form">
+                    <form id="aiForm" class="ai-composer">
 
                         <textarea
                             id="aiMessage"
@@ -114,28 +128,40 @@
 
                     </form>
 
-                    <div class="ai-extra-buttons">
+                    <div class="ai-tools">
 
-                        <label for="aiFileInput">📎 Attach File</label>
+                        <label for="aiFileInput">
+                            📎 Attach File
+                        </label>
+
                         <input
                             type="file"
                             id="aiFileInput"
                             accept=".txt,.pdf,.doc,.docx,.json,.csv,.jpg,.jpeg,.png"
+                            hidden
                         >
 
-                        <label for="aiGalleryInput">🖼 Gallery</label>
+                        <label for="aiGalleryInput">
+                            🖼 Gallery
+                        </label>
+
                         <input
                             type="file"
                             id="aiGalleryInput"
                             accept="image/*"
+                            hidden
                         >
 
-                        <label for="aiCameraInput">📷 Camera</label>
+                        <label for="aiCameraInput">
+                            📷 Camera
+                        </label>
+
                         <input
                             type="file"
                             id="aiCameraInput"
                             accept="image/*"
                             capture="environment"
+                            hidden
                         >
 
                         <button type="button" id="aiVoiceButton">
@@ -143,9 +169,11 @@
                         </button>
 
                     </div>
+
                 </div>
             </div>
         </section>
+
 
         <!-- ONLINE TOOLS -->
         <section id="tools" class="section-padding">
@@ -155,6 +183,14 @@
                     <h2>Online Tools</h2>
                     <p>Choose a tool to get started.</p>
                 </div>
+
+                <!-- TOOL SEARCH -->
+                <input
+                    type="search"
+                    id="toolSearch"
+                    placeholder="Search online tools..."
+                    aria-label="Search online tools"
+                >
 
                 <div id="toolsGrid" class="tools-grid">
 
@@ -257,7 +293,7 @@
                     <div class="tool-card">
                         <h3>💻 Code Formatter</h3>
                         <p>Format and organize your code.</p>
-                        <button type="button" data-action="codeFormatter">
+                        <button type="button" data-action="formatCode">
                             Open Tool
                         </button>
                     </div>
@@ -271,11 +307,17 @@
                     </div>
 
                 </div>
+
+                <p id="noToolsMessage">
+                    No tools found. Try another search.
+                </p>
+
             </div>
         </section>
 
+
         <!-- WORKSPACE -->
-        <section id="workspace" class="workspace-section section-padding">
+        <section id="workspace" class="section-padding workspace-section">
             <div class="section-container">
 
                 <div class="section-title">
@@ -290,6 +332,7 @@
             </div>
         </section>
 
+
         <!-- VIDEO TOOLS -->
         <section id="video-tools" class="section-padding">
             <div class="section-container">
@@ -299,12 +342,18 @@
                     <p>Explore video editing and conversion features.</p>
                 </div>
 
-                <div class="video-tools-container" id="videoToolsContainer">
-                    <p>Select a video tool from the Online Tools section.</p>
+                <div
+                    class="video-container"
+                    id="videoToolsContainer"
+                >
+                    <p>
+                        Select a video tool from the Online Tools section.
+                    </p>
                 </div>
 
             </div>
         </section>
+
 
         <!-- PREMIUM -->
         <section id="premium" class="section-padding">
@@ -316,7 +365,8 @@
                 </div>
 
                 <div class="premium-card">
-                    <h3>Premium Experience</h3>
+
+                    <h2>Premium Experience</h2>
 
                     <p>
                         Get access to planned advanced features,
@@ -332,6 +382,7 @@
             </div>
         </section>
 
+
         <!-- OFFERS -->
         <section id="offers" class="section-padding">
             <div class="section-container">
@@ -342,26 +393,39 @@
                 </div>
 
                 <div class="offers-container">
-                    <p>
-                        Stay connected for upcoming features,
-                        announcements and special offers.
-                    </p>
+
+                    <div class="offer-card">
+                        <h3>Coming Soon</h3>
+
+                        <p>
+                            Stay connected for upcoming features,
+                            announcements and special offers.
+                        </p>
+                    </div>
+
                 </div>
 
             </div>
         </section>
+
 
         <!-- ADVERTISEMENT -->
         <section id="advertisement" class="section-padding">
             <div class="section-container">
 
                 <div class="advertisement-box">
-                    <h2>Advertisement</h2>
-                    <p>Advertisement space for future partners and promotions.</p>
+                    <div>
+                        <h2>Advertisement</h2>
+                        <p>
+                            Advertisement space for future partners
+                            and promotions.
+                        </p>
+                    </div>
                 </div>
 
             </div>
         </section>
+
 
         <!-- ABOUT -->
         <section id="about" class="section-padding">
@@ -372,6 +436,7 @@
                 </div>
 
                 <div class="about-content">
+
                     <p>
                         World Online Tools is a digital platform designed
                         to bring useful online tools and AI assistance
@@ -392,10 +457,12 @@
                     <p>
                         Created by Faheem Baloch.
                     </p>
+
                 </div>
 
             </div>
         </section>
+
 
         <!-- CONTACT -->
         <section id="contact" class="section-padding">
@@ -407,6 +474,7 @@
                 </div>
 
                 <div class="contact-content">
+
                     <h3>World Online Tools</h3>
 
                     <p>
@@ -417,6 +485,7 @@
                     <p>
                         Founder: Faheem Baloch
                     </p>
+
                 </div>
 
             </div>
@@ -424,24 +493,21 @@
 
     </main>
 
+
     <!-- FOOTER -->
     <footer class="site-footer">
         <div class="section-container">
 
             <h3>World Online Tools</h3>
 
-            <p>
-                Your Digital World, One Platform.
-            </p>
+            <p>Your Digital World, One Platform.</p>
 
             <p>
                 © 2026 World Online Tools.
                 All rights reserved.
             </p>
 
-            <p>
-                Created by Faheem Baloch.
-            </p>
+            <p>Created by Faheem Baloch.</p>
 
         </div>
     </footer>
