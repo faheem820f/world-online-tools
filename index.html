@@ -6,9 +6,14 @@
 
     <title>World Online Tools | Faheem AI</title>
 
-    <meta name="description" content="World Online Tools - Free online image, text, code, PDF and video tools with Faheem AI.">
+    <meta name="description" content="World Online Tools - Your digital platform for AI chat, image editing, text, code, PDF and video tools.">
     <meta name="author" content="Faheem Baloch">
     <meta name="theme-color" content="#2563eb">
+    <meta name="robots" content="index, follow">
+
+    <meta property="og:title" content="World Online Tools | Faheem AI">
+    <meta property="og:description" content="Explore smart online tools and your multilingual AI assistant.">
+    <meta property="og:type" content="website">
 
     <link rel="stylesheet" href="./style.css">
 
@@ -24,7 +29,10 @@
     <!-- HEADER -->
     <header class="site-header">
         <div class="header-container">
-            <a href="#home" class="logo">World Online Tools</a>
+
+            <a href="#home" class="logo" aria-label="World Online Tools Home">
+                World Online Tools
+            </a>
 
             <nav class="main-nav" aria-label="Main navigation">
                 <a href="#home">Home</a>
@@ -35,18 +43,21 @@
                 <a href="#about">About</a>
                 <a href="#contact">Contact</a>
             </nav>
+
         </div>
     </header>
+
 
     <main>
 
         <!-- HERO -->
         <section id="home" class="hero-section section-padding">
             <div class="section-container">
+
                 <div class="hero-content">
 
                     <p class="hero-tagline">
-                        Your Digital World, One Platform
+                        ✨ THE FUTURE OF DIGITAL TOOLS
                     </p>
 
                     <h1>
@@ -54,21 +65,25 @@
                     </h1>
 
                     <p>
-                        Discover useful online tools for images, text, code,
-                        PDF files and videos — all in one place.
+                        One powerful platform for AI assistance,
+                        image editing, text, coding, PDF and video tools.
+                        Everything you need in one digital world.
                     </p>
 
                     <div class="hero-buttons">
+
                         <a href="#tools" class="btn btn-primary">
-                            Explore Tools
+                            🚀 Explore Tools
                         </a>
 
                         <a href="#faheem-ai" class="btn btn-secondary">
-                            Talk to Faheem AI
+                            🤖 Talk to Faheem AI
                         </a>
+
                     </div>
 
                 </div>
+
             </div>
         </section>
 
@@ -78,25 +93,43 @@
             <div class="section-container">
 
                 <div class="section-title">
-                    <h2 class="ai-heading">Faheem AI</h2>
-                    <p>Your intelligent multilingual AI assistant.</p>
+
+                    <h2 class="ai-heading">
+                        🤖 Faheem AI
+                    </h2>
+
+                    <p>
+                        Your intelligent multilingual AI assistant.
+                    </p>
+
                 </div>
+
 
                 <div class="ai-chat-container">
 
+                    <!-- AI HEADER -->
                     <div class="ai-chat-header">
+
                         <div>
                             <h2>Faheem AI Assistant</h2>
+
                             <span id="aiStatus" role="status">
                                 Ready to chat
                             </span>
                         </div>
 
-                        <button type="button" id="clearChatButton">
-                            Clear Chat
+                        <button
+                            type="button"
+                            id="clearChatButton"
+                            aria-label="Clear chat history"
+                        >
+                            🗑 Clear Chat
                         </button>
+
                     </div>
 
+
+                    <!-- CHAT MESSAGES -->
                     <div
                         id="aiChatBox"
                         class="ai-chat-box"
@@ -104,30 +137,50 @@
                         aria-live="polite"
                         aria-label="Chat messages"
                     >
+
                         <div class="ai-message ai-bot">
                             السلام علیکم! Welcome to Faheem AI.
+                            <br>
                             How can I help you today?
                         </div>
+
                     </div>
 
-                    <div id="aiPreview" class="ai-preview"></div>
 
-                    <form id="aiForm" class="ai-composer">
+                    <!-- FILE PREVIEW -->
+                    <div
+                        id="aiPreview"
+                        class="ai-preview"
+                        aria-live="polite"
+                    ></div>
+
+
+                    <!-- MESSAGE FORM -->
+                    <form
+                        id="aiForm"
+                        class="ai-composer"
+                        novalidate
+                    >
 
                         <textarea
                             id="aiMessage"
                             placeholder="Write your message..."
                             rows="1"
                             aria-label="Write your message"
-                            required
                         ></textarea>
 
-                        <button type="submit" id="aiSendButton">
-                            Send
+                        <button
+                            type="submit"
+                            id="aiSendButton"
+                            aria-label="Send message"
+                        >
+                            Send ➤
                         </button>
 
                     </form>
 
+
+                    <!-- AI ATTACHMENT TOOLS -->
                     <div class="ai-tools">
 
                         <label for="aiFileInput">
@@ -141,6 +194,7 @@
                             hidden
                         >
 
+
                         <label for="aiGalleryInput">
                             🖼 Gallery
                         </label>
@@ -151,6 +205,7 @@
                             accept="image/*"
                             hidden
                         >
+
 
                         <label for="aiCameraInput">
                             📷 Camera
@@ -164,15 +219,22 @@
                             hidden
                         >
 
-                        <button type="button" id="aiVoiceButton">
+
+                        <button
+                            type="button"
+                            id="aiVoiceButton"
+                            aria-label="Voice input"
+                        >
                             🎤 Voice
                         </button>
 
                     </div>
 
                 </div>
+
             </div>
         </section>
+
 
 
         <!-- ONLINE TOOLS -->
@@ -180,133 +242,157 @@
             <div class="section-container">
 
                 <div class="section-title">
-                    <h2>Online Tools</h2>
-                    <p>Choose a tool to get started.</p>
+
+                    <h2>⚡ Online Tools</h2>
+
+                    <p>
+                        Discover useful tools for your everyday digital work.
+                    </p>
+
                 </div>
+
 
                 <!-- TOOL SEARCH -->
                 <input
                     type="search"
                     id="toolSearch"
-                    placeholder="Search online tools..."
+                    placeholder="🔍 Search online tools..."
                     aria-label="Search online tools"
                 >
 
+
+                <!-- TOOLS GRID -->
                 <div id="toolsGrid" class="tools-grid">
+
 
                     <div class="tool-card">
                         <h3>🖼 Clear Photo</h3>
                         <p>Work with your selected image.</p>
                         <button type="button" data-action="clearPhoto">
-                            Open Tool
+                            Open Tool →
                         </button>
                     </div>
+
 
                     <div class="tool-card">
                         <h3>📦 Compress Image</h3>
                         <p>Reduce image file size.</p>
                         <button type="button" data-action="compressImage">
-                            Open Tool
+                            Open Tool →
                         </button>
                     </div>
+
 
                     <div class="tool-card">
                         <h3>✨ Enhance Image</h3>
                         <p>Improve image appearance.</p>
                         <button type="button" data-action="enhanceImage">
-                            Open Tool
+                            Open Tool →
                         </button>
                     </div>
+
 
                     <div class="tool-card">
                         <h3>📄 PDF Convert</h3>
                         <p>Convert supported PDF files.</p>
                         <button type="button" data-action="pdfConvert">
-                            Open Tool
+                            Open Tool →
                         </button>
                     </div>
+
 
                     <div class="tool-card">
                         <h3>🌄 Remove Background</h3>
                         <p>Work with image backgrounds.</p>
                         <button type="button" data-action="removeBackground">
-                            Open Tool
+                            Open Tool →
                         </button>
                     </div>
+
 
                     <div class="tool-card">
                         <h3>📐 Resize Image</h3>
                         <p>Change image dimensions.</p>
                         <button type="button" data-action="resizeImage">
-                            Open Tool
+                            Open Tool →
                         </button>
                     </div>
+
 
                     <div class="tool-card">
                         <h3>📝 Word Counter</h3>
                         <p>Count words and characters in your text.</p>
                         <button type="button" data-action="wordCounter">
-                            Open Tool
+                            Open Tool →
                         </button>
                     </div>
+
 
                     <div class="tool-card">
                         <h3>🌐 Language Converter</h3>
                         <p>Work with different languages and translations.</p>
                         <button type="button" data-action="languageConverter">
-                            Open Tool
+                            Open Tool →
                         </button>
                     </div>
 
+
                     <div class="tool-card">
                         <h3>🔳 QR Code Generator</h3>
-                        <p>Create QR codes from your text or links.</p>
+                        <p>Create QR codes from text or links.</p>
                         <button type="button" data-action="qrGenerator">
-                            Open Tool
+                            Open Tool →
                         </button>
                     </div>
+
 
                     <div class="tool-card">
                         <h3>💱 Currency Converter</h3>
                         <p>Convert between different currencies.</p>
                         <button type="button" data-action="currencyConverter">
-                            Open Tool
+                            Open Tool →
                         </button>
                     </div>
+
 
                     <div class="tool-card">
                         <h3>🎬 Video Editor</h3>
                         <p>Use available tools to work with videos.</p>
                         <button type="button" data-action="videoEditor">
-                            Open Tool
+                            Open Tool →
                         </button>
                     </div>
+
 
                     <div class="tool-card">
                         <h3>🔄 Video Converter</h3>
                         <p>Convert supported video formats.</p>
                         <button type="button" data-action="videoConverter">
-                            Open Tool
+                            Open Tool →
                         </button>
                     </div>
+
 
                     <div class="tool-card">
                         <h3>💻 Code Formatter</h3>
                         <p>Format and organize your code.</p>
                         <button type="button" data-action="formatCode">
-                            Open Tool
+                            Open Tool →
                         </button>
                     </div>
+
 
                     <div class="tool-card">
                         <h3>🔍 SEO Meta Generator</h3>
                         <p>Create SEO title and description tags.</p>
                         <button type="button" data-action="seoMeta">
-                            Open Tool
+                            Open Tool →
                         </button>
                     </div>
 
+
                 </div>
+
 
                 <p id="noToolsMessage">
                     No tools found. Try another search.
@@ -316,53 +402,88 @@
         </section>
 
 
+
         <!-- WORKSPACE -->
-        <section id="workspace" class="section-padding workspace-section">
+        <section
+            id="workspace"
+            class="section-padding workspace-section"
+        >
+
             <div class="section-container">
 
                 <div class="section-title">
-                    <h2>Tool Workspace</h2>
-                    <p>Your selected tool will appear here.</p>
+
+                    <h2>🛠 Tool Workspace</h2>
+
+                    <p>
+                        Your selected tool will appear here.
+                    </p>
+
                 </div>
 
+
                 <div id="toolWorkspace" class="tool-workspace">
-                    <p>Select any tool above to get started.</p>
+
+                    <p>
+                        Select any tool above to get started.
+                    </p>
+
                 </div>
 
             </div>
+
         </section>
+
 
 
         <!-- VIDEO TOOLS -->
         <section id="video-tools" class="section-padding">
+
             <div class="section-container">
 
                 <div class="section-title">
-                    <h2>Video Tools</h2>
-                    <p>Explore video editing and conversion features.</p>
+
+                    <h2>🎬 Video Tools</h2>
+
+                    <p>
+                        Explore video editing and conversion features.
+                    </p>
+
                 </div>
+
 
                 <div
                     class="video-container"
                     id="videoToolsContainer"
                 >
+
                     <p>
                         Select a video tool from the Online Tools section.
                     </p>
+
                 </div>
 
             </div>
+
         </section>
+
 
 
         <!-- PREMIUM -->
         <section id="premium" class="section-padding">
+
             <div class="section-container">
 
                 <div class="section-title">
-                    <h2>World Online Tools Premium</h2>
-                    <p>Discover more possibilities with premium features.</p>
+
+                    <h2>💎 World Online Tools Premium</h2>
+
+                    <p>
+                        Discover more possibilities with premium features.
+                    </p>
+
                 </div>
+
 
                 <div class="premium-card">
 
@@ -379,61 +500,87 @@
                     </p>
 
                 </div>
+
             </div>
+
         </section>
+
 
 
         <!-- OFFERS -->
         <section id="offers" class="section-padding">
+
             <div class="section-container">
 
                 <div class="section-title">
-                    <h2>Special Offers</h2>
-                    <p>Updates and offers from World Online Tools.</p>
+
+                    <h2>🎁 Special Offers</h2>
+
+                    <p>
+                        Updates and offers from World Online Tools.
+                    </p>
+
                 </div>
+
 
                 <div class="offers-container">
 
                     <div class="offer-card">
+
                         <h3>Coming Soon</h3>
 
                         <p>
                             Stay connected for upcoming features,
                             announcements and special offers.
                         </p>
+
                     </div>
 
                 </div>
 
             </div>
+
         </section>
+
 
 
         <!-- ADVERTISEMENT -->
         <section id="advertisement" class="section-padding">
+
             <div class="section-container">
 
                 <div class="advertisement-box">
+
                     <div>
+
                         <h2>Advertisement</h2>
+
                         <p>
                             Advertisement space for future partners
                             and promotions.
                         </p>
+
                     </div>
+
                 </div>
 
             </div>
+
         </section>
+
 
 
         <!-- ABOUT -->
         <section id="about" class="section-padding">
+
             <div class="section-container">
 
                 <div class="section-title">
-                    <h2>About World Online Tools</h2>
+
+                    <h2>🌍 About World Online Tools</h2>
+
                 </div>
+
 
                 <div class="about-content">
 
@@ -443,16 +590,19 @@
                         together in one place.
                     </p>
 
+
                     <p>
                         Our goal is to make everyday digital tasks easier
                         through simple, accessible and useful online tools.
                     </p>
+
 
                     <p>
                         The platform includes image tools, text tools,
                         code utilities, PDF features, video tools and
                         Faheem AI assistance.
                     </p>
+
 
                     <p>
                         Created by Faheem Baloch.
@@ -461,17 +611,26 @@
                 </div>
 
             </div>
+
         </section>
+
 
 
         <!-- CONTACT -->
         <section id="contact" class="section-padding">
+
             <div class="section-container">
 
                 <div class="section-title">
-                    <h2>Contact</h2>
-                    <p>Connect with World Online Tools.</p>
+
+                    <h2>📩 Contact</h2>
+
+                    <p>
+                        Connect with World Online Tools.
+                    </p>
+
                 </div>
+
 
                 <div class="contact-content">
 
@@ -482,6 +641,7 @@
                         stay connected with our platform.
                     </p>
 
+
                     <p>
                         Founder: Faheem Baloch
                     </p>
@@ -489,28 +649,36 @@
                 </div>
 
             </div>
+
         </section>
 
     </main>
 
 
+
     <!-- FOOTER -->
     <footer class="site-footer">
+
         <div class="section-container">
 
             <h3>World Online Tools</h3>
 
-            <p>Your Digital World, One Platform.</p>
+            <p>
+                Your Digital World, One Platform.
+            </p>
 
             <p>
                 © 2026 World Online Tools.
                 All rights reserved.
             </p>
 
-            <p>Created by Faheem Baloch.</p>
+            <p>
+                Created by Faheem Baloch.
+            </p>
 
         </div>
+
     </footer>
 
 </body>
-</html>
+</html>                    
