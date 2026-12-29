@@ -1,7 +1,7 @@
 /* ==========================================
    WORLD ONLINE TOOLS
-   PREMIUM COLORFUL DESIGN 2027
-   Created for Faheem Baloch
+   PREMIUM DESIGN 2027
+   Founder: Faheem Baloch
 ========================================== */
 
 :root {
@@ -45,8 +45,6 @@ body {
     line-height: 1.7;
     min-height: 100vh;
 }
-
-/* COMMON */
 
 .container {
     width: 92%;
@@ -129,8 +127,6 @@ header p,
     position: relative;
     z-index: 1;
 }
-
-/* HEADER INNER */
 
 .header-inner {
     display: flex;
@@ -248,7 +244,7 @@ button.primary-button:hover {
     box-shadow: 0 12px 25px rgba(79,70,229,.30);
 }
 
-/* SECTION HEADINGS */
+/* HEADINGS */
 
 section h2 {
     color: #202c55;
@@ -266,67 +262,104 @@ main > section > p {
     color: var(--muted);
 }
 
-/* AI SECTION */
+/* ==========================================
+   FAHEEM AI PREMIUM INTERFACE
+========================================== */
 
-.ai-section {
-    background: rgba(255,255,255,.90);
-    border: 1px solid rgba(255,255,255,.9);
-    border-radius: 26px;
-    padding: 28px;
-    box-shadow: var(--shadow);
-    backdrop-filter: blur(12px);
+.ai-section,
+.ai-chat-section,
+#faheemAI {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    background:
+        radial-gradient(circle at 0% 0%, rgba(124,58,237,.13), transparent 35%),
+        radial-gradient(circle at 100% 100%, rgba(6,182,212,.12), transparent 35%),
+        linear-gradient(145deg, #ffffff, #f7f8ff 65%, #f1f5ff) !important;
+    border: 1px solid rgba(124,58,237,.16) !important;
+    border-radius: 28px !important;
+    padding: 30px !important;
+    box-shadow: 0 20px 55px rgba(47,55,130,.12) !important;
+}
+
+.ai-section::before,
+.ai-chat-section::before,
+#faheemAI::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 5px;
+    background: linear-gradient(90deg, #2563eb, #7c3aed, #ec4899, #06b6d4);
+    z-index: -1;
 }
 
 .ai-heading {
     text-align: center;
-    color: #252c65;
-    font-size: 29px;
-    font-weight: 900;
+    color: #252c65 !important;
+    font-size: clamp(25px, 4vw, 34px) !important;
+    font-weight: 900 !important;
+    letter-spacing: -.6px;
+    margin-bottom: 8px;
 }
 
 .ai-heading p,
 .ai-description {
     font-size: 14px;
-    color: var(--muted);
+    color: #718096 !important;
     font-weight: normal;
     margin: 5px 0 12px;
 }
 
 #aiStatus,
-#aiStatus span {
+#aiStatus span,
+.ai-status {
     display: inline-block;
-    color: #059669;
-    background: #ecfdf5;
+    color: #047857 !important;
+    background: #ecfdf5 !important;
+    border: 1px solid #bbf7d0;
     border-radius: 30px;
-    padding: 5px 13px;
+    padding: 6px 14px;
     font-size: 12px;
     font-weight: 700;
     margin: 8px 0 15px;
 }
 
-.ai-status {
-    text-align: center;
-    color: var(--muted);
-    font-size: 13px;
-}
-
 /* CHAT WINDOW */
 
-.ai-chat-box {
+.ai-chat-box,
+#aiChatBox {
+    position: relative;
     background:
         radial-gradient(circle at top right, rgba(124,58,237,.07), transparent 35%),
-        #f7f8ff;
-    border: 1px solid #e4e7fa;
-    border-radius: 20px;
-    min-height: 240px;
-    max-height: 520px;
-    overflow-y: auto;
-    padding: 20px;
-    margin-bottom: 15px;
+        linear-gradient(145deg, #f8faff, #f1f4ff) !important;
+    border: 1px solid #e0e5f5 !important;
+    border-radius: 21px !important;
+    min-height: 250px;
+    max-height: 430px;
+    overflow-y: auto !important;
+    overflow-x: hidden;
+    padding: 20px !important;
+    margin: 15px 0 !important;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
     scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: #a5b4fc #eef2ff;
+}
+
+#aiChatBox::-webkit-scrollbar {
+    width: 7px;
+}
+
+#aiChatBox::-webkit-scrollbar-thumb {
+    background: #a5b4fc;
+    border-radius: 20px;
 }
 
 .ai-message {
+    display: block;
     padding: 13px 17px;
     border-radius: 17px;
     margin-bottom: 14px;
@@ -349,103 +382,164 @@ main > section > p {
     }
 }
 
+/* SUPPORT BOTH MESSAGE CLASS SYSTEMS */
+
+.ai-message.user,
+.ai-message.ai-user,
 .ai-user {
-    background: linear-gradient(120deg, #2563eb, #7c3aed);
-    color: white;
-    margin-left: auto;
+    background: linear-gradient(120deg, #2563eb, #7c3aed) !important;
+    color: white !important;
+    margin-left: auto !important;
+    margin-right: 0 !important;
     border-bottom-right-radius: 5px;
     box-shadow: 0 5px 15px rgba(79,70,229,.16);
 }
 
+.ai-message.assistant,
+.ai-message.ai-bot,
 .ai-bot {
-    background: white;
-    color: #26324b;
-    border: 1px solid #e4e8f5;
-    margin-right: auto;
+    background: white !important;
+    color: #26324b !important;
+    border: 1px solid #e4e8f5 !important;
+    margin-right: auto !important;
+    margin-left: 0 !important;
     border-bottom-left-radius: 5px;
     box-shadow: 0 4px 12px rgba(20,40,90,.04);
 }
 
 /* AI COMPOSER */
 
-.ai-composer {
+.ai-composer,
+.ai-chat-form,
+#aiForm {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-}
-
-.ai-composer textarea {
+    gap: 12px;
     width: 100%;
+}
+
+.ai-composer textarea,
+.ai-chat-form textarea,
+#aiMessage {
+    display: block;
+    width: 100% !important;
     min-height: 65px;
+    max-height: 180px;
     resize: vertical;
-    margin: 0;
-    border-radius: 17px;
-    border: 1px solid #dce3f3;
-    background: white;
-    padding: 16px;
+    margin: 0 !important;
+    border-radius: 17px !important;
+    border: 1px solid #dce3f3 !important;
+    background: white !important;
+    color: #26324b !important;
+    padding: 16px !important;
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 1.6;
+    outline: none;
 }
 
-.ai-composer textarea:focus {
-    border-color: var(--purple);
-    box-shadow: 0 0 0 4px rgba(124,58,237,.09);
+.ai-composer textarea:focus,
+.ai-chat-form textarea:focus,
+#aiMessage:focus {
+    border-color: #7c3aed !important;
+    box-shadow: 0 0 0 4px rgba(124,58,237,.09) !important;
 }
 
-.ai-tools {
+/* ATTACHMENT BUTTONS */
+
+.ai-tools,
+.ai-extra-buttons {
     display: flex;
     align-items: center;
+    justify-content: flex-start;
     flex-wrap: wrap;
-    gap: 9px;
+    gap: 10px;
+    width: 100%;
     margin: 8px 0;
 }
 
 .ai-tools button,
-.ai-tool-button {
+.ai-tool-button,
+.ai-extra-buttons button {
     display: inline-flex;
     justify-content: center;
     align-items: center;
+    gap: 7px;
     width: auto;
-    min-height: 42px;
-    padding: 9px 15px;
-    border: 1px solid #e2e6f2;
-    border-radius: 12px;
-    background: #f6f7ff;
-    color: #39466b;
+    min-height: 43px;
+    padding: 10px 15px;
+    border: 1px solid #e0e5f1 !important;
+    border-radius: 13px !important;
+    background: white !important;
+    color: #39466b !important;
     font-size: 13px;
     font-weight: 700;
     cursor: pointer;
+    box-shadow: 0 3px 10px rgba(40,50,100,.04);
 }
 
 .ai-tools button:hover,
-.ai-tool-button:hover {
-    color: white;
-    background: linear-gradient(120deg, var(--blue), var(--purple));
+.ai-tool-button:hover,
+.ai-extra-buttons button:hover {
+    color: white !important;
+    background: linear-gradient(120deg, #2563eb, #7c3aed) !important;
+    border-color: transparent !important;
     transform: translateY(-2px);
 }
 
-.ai-tools input {
+.ai-tools input,
+.ai-extra-buttons input {
     display: none;
 }
 
-.ai-preview {
+/* SEND BUTTON */
+
+#aiSendButton,
+.ai-chat-form button[type="submit"] {
+    min-height: 48px;
+    align-self: flex-end;
+    min-width: 125px;
+    padding: 12px 24px;
+    border: none !important;
+    border-radius: 14px !important;
+    background: linear-gradient(120deg, #2563eb, #7c3aed) !important;
+    color: white !important;
+    font-size: 14px;
+    font-weight: 800;
+    box-shadow: 0 8px 20px rgba(79,70,229,.20);
+}
+
+#aiSendButton:hover,
+.ai-chat-form button[type="submit"]:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 25px rgba(79,70,229,.30);
+}
+
+/* FILE PREVIEW */
+
+.ai-preview,
+#aiPreview {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 12px;
-    background: #f7f8ff;
-    border: 1px solid var(--border);
+    background: #f7f8ff !important;
+    border: 1px solid var(--border) !important;
     border-radius: 14px;
     padding: 12px;
     margin-bottom: 12px;
 }
 
-.ai-preview img {
+.ai-preview img,
+#aiPreview img {
     max-width: 130px;
     max-height: 130px;
     border-radius: 12px;
     object-fit: cover;
 }
 
-.ai-preview button {
+.ai-preview button,
+#aiPreview button {
     border: none;
     background: #fee2e2;
     color: #b91c1c;
@@ -453,6 +547,8 @@ main > section > p {
     padding: 8px 12px;
     font-weight: 700;
 }
+
+/* AI ACTIONS */
 
 .ai-actions {
     display: flex;
@@ -566,8 +662,6 @@ main > section > p {
     font-size: 36px;
     margin-bottom: 5px;
 }
-
-/* TOOL CARD BUTTONS */
 
 .tool-card button {
     width: auto;
@@ -700,7 +794,7 @@ footer a:hover,
     text-decoration: underline;
 }
 
-/* FOCUS ACCESSIBILITY */
+/* ACCESSIBILITY */
 
 button:focus-visible,
 a:focus-visible,
@@ -722,7 +816,6 @@ textarea:focus-visible {
     .header-inner {
         justify-content: center;
     }
-
 }
 
 /* MOBILE */
@@ -784,19 +877,22 @@ textarea:focus-visible {
         min-height: 170px;
     }
 
-    .ai-section {
-        padding: 16px;
-        border-radius: 20px;
+    .ai-section,
+    .ai-chat-section,
+    #faheemAI {
+        padding: 17px !important;
+        border-radius: 21px !important;
     }
 
     .ai-heading {
-        font-size: 25px;
+        font-size: 25px !important;
     }
 
-    .ai-chat-box {
+    .ai-chat-box,
+    #aiChatBox {
         min-height: 250px;
         max-height: 420px;
-        padding: 12px;
+        padding: 13px !important;
     }
 
     .ai-message {
@@ -804,19 +900,21 @@ textarea:focus-visible {
         font-size: 14px;
     }
 
-    .ai-tools {
+    .ai-tools,
+    .ai-extra-buttons {
         gap: 7px;
     }
 
     .ai-tools button,
-    .ai-tool-button {
+    .ai-tool-button,
+    .ai-extra-buttons button {
         flex: 1 1 40%;
         font-size: 12px;
         padding: 9px 8px;
     }
 
-    .ai-tools .primary-button {
-        flex: 1 1 100%;
+    #aiSendButton {
+        width: 100%;
     }
 
     .video-section {
@@ -842,7 +940,6 @@ textarea:focus-visible {
     .footer {
         padding: 30px 12px;
     }
-
 }
 
 /* REDUCED MOTION */
@@ -856,7 +953,6 @@ textarea:focus-visible {
         transition-duration: .01ms !important;
         scroll-behavior: auto !important;
     }
-
 }
 
-/* END OF WORLD ONLINE TOOLS DESIGN */
+/* END OF WORLD ONLINE TOOLS */
