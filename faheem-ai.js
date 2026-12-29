@@ -14,8 +14,19 @@ export function initializeFaheemAI() {
         return;
     }
 
+    // Allow image-only and file-only submissions.
+    form.noValidate = true;
+
     let sending = false;
     let selectedFiles = [];
+    let recognition = null;
+    let isListening = false;
+
+    const fileInputIds = [
+        "aiFileInput",
+        "aiGalleryInput",
+        "aiCameraInput"
+    ];
 
     function updateStatus(message) {
         if (status) status.textContent = message;
@@ -25,34 +36,173 @@ export function initializeFaheemAI() {
         chatBox.scrollTop = chatBox.scrollHeight;
     }
 
-    async function copyText(text, button) {
-        try {
-            await navigator.clipboard.writeText(text);
-            button.textContent = "Copied ✓";
-            button.classList.add("copied");
-        } catch {
-            const textarea = document.createElement("textarea");
-            textarea.value = text;
-            textarea.style.position = "fixed";
-            textarea.style.opacity = "0";
-            document.body.appendChild(textarea);
-            textarea.select();
+    function clearFileInputs() {
+        fileInputIds.forEach(id => {
+            const element = document.getElementById(id);
+            if (element) element.value = "";
+        });
+    }
 
-            try {
-                document.execCommand("copy");
-                button.textContent = "Copied ✓";
-                button.classList.add("copied");
-            } catch {
-                button.textContent = "Copy failed";
+    function readFile(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+
+            reader.onload = () => resolve({
+                name: file.name,
+                type: file.type || "application/octet-stream",
+                size: file.size,
+                data: reader.result
+            });
+
+            reader.onerror = () => {
+                reject(new Error("Unable to read " + file.name));
+            };
+
+            reader.readAsDataURL(file);
+        });
+    }
+
+    function getPreviewBox() {
+        return (
+            document.getElementById("aiPreview") ||
+            document.getElementById("aiFilePreview")
+        );
+    }
+
+    function showSelectedFiles() {
+        const preview = getPreviewBox();
+        if (!preview) return;
+
+        preview.replaceChildren();
+
+        selectedFiles.forEach((file, index) => {
+            const item = document.createElement("div");
+            item.className = "ai-file-item";
+
+            if (file.type.startsWith("image/")) {
+                const image = document.createElement("img");
+                image.src = URL.createObjectURL(file);
+                image.alt = file.name;
+                image.className = "ai-preview-image";
+                item.appendChild(image);
             }
 
-            textarea.remove();
+            const name = document.createElement("span");
+            name.textContent = file.name;
+            item.appendChild(name);
+
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.textContent = "×";
+            remove.setAttribute("aria-label", "Remove " + file.name);
+
+            remove.addEventListener("click", () => {
+                selectedFiles.splice(index, 1);
+                showSelectedFiles();
+            });
+
+            item.appendChild(remove);
+            preview.appendChild(item);
+        });
+    }
+
+    // Keep selectedFiles as the single source of truth.
+    fileInputIds.forEach(id => {
+        const fileInput = document.getElementById(id);
+        if (!fileInput) return;
+
+        fileInput.addEventListener("change", () => {
+            const newFiles = Array.from(fileInput.files || []);
+
+            newFiles.forEach(file => {
+                const exists = selectedFiles.some(existing =>
+                    existing.name === file.name &&
+                    existing.size === file.size &&
+                    existing.lastModified === file.lastModified
+                );
+
+                if (!exists) selectedFiles.push(file);
+            });
+
+            // Clear the input after collecting files.
+            // This makes removing files reliable.
+            fileInput.value = "";
+
+            showSelectedFiles();
+        });
+    });
+
+    function addMessage(message, type) {
+        const wrapper = document.createElement("div");
+        wrapper.className = "ai-message " + type;
+
+        const content = document.createElement("div");
+        content.className = "ai-message-content";
+        content.textContent = message;
+
+        wrapper.appendChild(content);
+
+        if (type === "assistant") {
+            const actions = document.createElement("div");
+            actions.className = "ai-message-actions";
+
+            const copyButton = document.createElement("button");
+            copyButton.type = "button";
+            copyButton.textContent = "Copy";
+
+            copyButton.addEventListener("click", async () => {
+                try {
+                    await navigator.clipboard.writeText(message);
+                    copyButton.textContent = "Copied ✓";
+                } catch {
+                    copyButton.textContent = "Copy failed";
+                }
+
+                setTimeout(() => {
+                    copyButton.textContent = "Copy";
+                }, 2000);
+            });
+
+            const listenButton = document.createElement("button");
+            listenButton.type = "button";
+            listenButton.textContent = "Listen 🔊";
+
+            listenButton.addEventListener("click", () => {
+                speakMessage(message, listenButton);
+            });
+
+            actions.append(copyButton, listenButton);
+            wrapper.appendChild(actions);
         }
 
-        setTimeout(() => {
-            button.textContent = "Copy";
-            button.classList.remove("copied");
-        }, 2000);
+        chatBox.appendChild(wrapper);
+        scrollChat();
+
+        return { wrapper, content };
+    }
+
+    function addAttachmentMessage(file, attachment) {
+        const wrapper = document.createElement("div");
+        wrapper.className = "ai-message user ai-attachment-message";
+
+        const name = document.createElement("div");
+        name.textContent = "📎 " + file.name;
+        wrapper.appendChild(name);
+
+        if (
+            file.type.startsWith("image/") &&
+            attachment &&
+            attachment.data
+        ) {
+            const image = document.createElement("img");
+            image.src = attachment.data;
+            image.alt = file.name;
+            image.loading = "lazy";
+            wrapper.appendChild(image);
+        }
+
+        chatBox.appendChild(wrapper);
+        scrollChat();
     }
 
     function speakMessage(text, button) {
@@ -94,46 +244,6 @@ export function initializeFaheemAI() {
         window.speechSynthesis.speak(speech);
     }
 
-    function addMessage(message, type) {
-        const wrapper = document.createElement("div");
-        wrapper.className = "ai-message " + type;
-
-        const content = document.createElement("div");
-        content.className = "ai-message-content";
-        content.textContent = message;
-        wrapper.appendChild(content);
-
-        if (type === "assistant") {
-            const actions = document.createElement("div");
-            actions.className = "ai-message-actions";
-
-            const copyButton = document.createElement("button");
-            copyButton.type = "button";
-            copyButton.className = "ai-copy-button";
-            copyButton.textContent = "Copy";
-            copyButton.addEventListener("click", () => {
-                copyText(message, copyButton);
-            });
-
-            const listenButton = document.createElement("button");
-            listenButton.type = "button";
-            listenButton.className = "ai-listen-button";
-            listenButton.textContent = "Listen 🔊";
-            listenButton.addEventListener("click", () => {
-                speakMessage(message, listenButton);
-            });
-
-            actions.appendChild(copyButton);
-            actions.appendChild(listenButton);
-            wrapper.appendChild(actions);
-        }
-
-        chatBox.appendChild(wrapper);
-        scrollChat();
-
-        return { wrapper, content };
-    }
-
     function getReply(data) {
         if (typeof data === "string") return data.trim();
         if (!data || typeof data !== "object") return "";
@@ -157,215 +267,91 @@ export function initializeFaheemAI() {
         return data.choices?.[0]?.message?.content?.trim() || "";
     }
 
-    function readFile(file) {
-        return new Promise((resolve, reject) => {
-            const reader = new FileReader();
-
-            reader.onload = () => resolve({
-                name: file.name,
-                type: file.type || "application/octet-stream",
-                size: file.size,
-                data: reader.result
-            });
-
-            reader.onerror = () => {
-                reject(new Error("Unable to read " + file.name));
-            };
-
-            reader.readAsDataURL(file);
-        });
-    }
-
-    function getSelectedFiles() {
-        const fileInput = document.getElementById("aiFileInput");
-        const galleryInput = document.getElementById("aiGalleryInput");
-        const cameraInput = document.getElementById("aiCameraInput");
-
-        const files = [
-            ...(fileInput?.files || []),
-            ...(galleryInput?.files || []),
-            ...(cameraInput?.files || []),
-            ...selectedFiles
-        ];
-
-        return [...new Map(
-            files.map(file => [
-                file.name + file.size + file.lastModified,
-                file
-            ])
-        ).values()];
-    }
-
-    function showSelectedFiles(files) {
-        let preview = document.getElementById("aiFilePreview");
-
-        if (!preview) {
-            preview = document.createElement("div");
-            preview.id = "aiFilePreview";
-            preview.className = "ai-file-preview";
-            form.parentNode.insertBefore(preview, form.nextSibling);
-        }
-
-        preview.replaceChildren();
-
-        files.forEach(file => {
-            const item = document.createElement("div");
-            item.className = "ai-file-item";
-
-            const name = document.createElement("span");
-            name.textContent = "📎 " + file.name;
-
-            const remove = document.createElement("button");
-            remove.type = "button";
-            remove.textContent = "×";
-            remove.setAttribute("aria-label", "Remove file");
-
-            remove.addEventListener("click", () => {
-                selectedFiles = selectedFiles.filter(
-                    selected => selected !== file
-                );
-                showSelectedFiles(getSelectedFiles());
-            });
-
-            item.appendChild(name);
-            item.appendChild(remove);
-            preview.appendChild(item);
-        });
-    }
-
-    ["aiFileInput", "aiGalleryInput", "aiCameraInput"].forEach(id => {
-        const fileInput = document.getElementById(id);
-        if (!fileInput) return;
-
-        fileInput.addEventListener("change", () => {
-            selectedFiles = getSelectedFiles();
-            showSelectedFiles(selectedFiles);
-        });
-    });
+    // Use the existing HTML voice button.
+    const voiceButton = document.getElementById("aiVoiceButton");
 
     const SpeechRecognition =
         window.SpeechRecognition ||
         window.webkitSpeechRecognition;
 
-    let recognition = null;
-    let isListening = false;
-
-    function initializeVoiceRecognition(button) {
+    if (voiceButton) {
         if (!SpeechRecognition) {
-            button.disabled = true;
-            button.textContent = "Voice unavailable";
-            return;
-        }
+            voiceButton.disabled = true;
+            voiceButton.textContent = "Voice unavailable";
+        } else {
+            recognition = new SpeechRecognition();
+            recognition.lang = "ur-PK";
+            recognition.continuous = false;
+            recognition.interimResults = true;
 
-        recognition = new SpeechRecognition();
-        recognition.lang = "ur-PK";
-        recognition.continuous = false;
-        recognition.interimResults = true;
+            recognition.onstart = () => {
+                isListening = true;
+                voiceButton.textContent = "Listening... 🎙️";
+                updateStatus("Listening to your voice...");
+            };
 
-        recognition.onstart = () => {
-            isListening = true;
-            button.textContent = "Listening... 🎙️";
-            updateStatus("Listening to your voice...");
-        };
+            recognition.onresult = event => {
+                let transcript = "";
 
-        recognition.onresult = event => {
-            let transcript = "";
-
-            for (
-                let i = event.resultIndex;
-                i < event.results.length;
-                i++
-            ) {
-                transcript += event.results[i][0].transcript;
-            }
-
-            input.value = transcript;
-        };
-
-        recognition.onerror = event => {
-            updateStatus("Voice error: " + event.error);
-        };
-
-        recognition.onend = () => {
-            isListening = false;
-            button.textContent = "🎙️ Speak";
-
-            if (input.value.trim()) {
-                updateStatus("Voice input ready.");
-            }
-        };
-
-        button.addEventListener("click", () => {
-            if (isListening) {
-                recognition.stop();
-            } else {
-                try {
-                    recognition.start();
-                } catch (error) {
-                    console.error(error);
+                for (
+                    let i = event.resultIndex;
+                    i < event.results.length;
+                    i++
+                ) {
+                    transcript += event.results[i][0].transcript;
                 }
+
+                input.value = transcript;
+            };
+
+            recognition.onerror = event => {
+                updateStatus("Voice error: " + event.error);
+            };
+
+            recognition.onend = () => {
+                isListening = false;
+                voiceButton.textContent = "🎙️ Speak";
+                updateStatus("Voice input ready.");
+            };
+
+            voiceButton.addEventListener("click", () => {
+                if (isListening) {
+                    recognition.stop();
+                } else {
+                    try {
+                        recognition.start();
+                    } catch (error) {
+                        console.error(error);
+                    }
+                }
+            });
+        }
+    }
+
+    // Use the existing Clear Chat button.
+    const clearButton =
+        document.getElementById("clearChatButton") ||
+        document.getElementById("aiClearChat");
+
+    if (clearButton) {
+        clearButton.addEventListener("click", () => {
+            if (!confirm("Are you sure you want to clear the chat?")) {
+                return;
             }
+
+            chatBox.replaceChildren();
+            selectedFiles = [];
+            showSelectedFiles();
+
+            clearFileInputs();
+
+            if (window.speechSynthesis) {
+                window.speechSynthesis.cancel();
+            }
+
+            updateStatus("Chat cleared.");
         });
     }
-
-    let toolbar = document.getElementById("aiExtraButtons");
-
-    if (!toolbar) {
-        toolbar = document.createElement("div");
-        toolbar.id = "aiExtraButtons";
-        toolbar.className = "ai-extra-buttons";
-        form.parentNode.insertBefore(toolbar, form);
-    }
-
-    const voiceButton = document.createElement("button");
-    voiceButton.type = "button";
-    voiceButton.className = "ai-voice-button";
-    voiceButton.textContent = "🎙️ Speak";
-    toolbar.appendChild(voiceButton);
-
-    initializeVoiceRecognition(voiceButton);
-
-    const uploadButton = document.createElement("button");
-    uploadButton.type = "button";
-    uploadButton.className = "ai-upload-button";
-    uploadButton.textContent = "📎 Attach File";
-
-    uploadButton.addEventListener("click", () => {
-        const fileInput = document.getElementById("aiFileInput");
-
-        if (fileInput) {
-            fileInput.click();
-        } else {
-            updateStatus("File input is not available.");
-        }
-    });
-
-    toolbar.appendChild(uploadButton);
-
-    let clearButton = document.getElementById("aiClearChat");
-
-    if (!clearButton) {
-        clearButton = document.createElement("button");
-        clearButton.id = "aiClearChat";
-        clearButton.type = "button";
-        clearButton.className = "ai-clear-button";
-        clearButton.textContent = "Clear Chat";
-        toolbar.appendChild(clearButton);
-    }
-
-    clearButton.addEventListener("click", () => {
-        if (!confirm("Are you sure you want to clear the chat?")) return;
-
-        chatBox.replaceChildren();
-        selectedFiles = [];
-        showSelectedFiles([]);
-
-        if (window.speechSynthesis) {
-            window.speechSynthesis.cancel();
-        }
-
-        updateStatus("Chat cleared.");
-    });
 
     async function handleSubmit(event) {
         event.preventDefault();
@@ -374,7 +360,7 @@ export function initializeFaheemAI() {
         if (sending) return;
 
         const message = input.value.trim();
-        const files = getSelectedFiles();
+        const files = [...selectedFiles];
 
         if (!message && files.length === 0) {
             input.focus();
@@ -385,19 +371,9 @@ export function initializeFaheemAI() {
         sendButton.disabled = true;
         sendButton.textContent = "Sending...";
 
-        if (message) addMessage(message, "user");
+        updateStatus("Preparing your message...");
 
-        for (const file of files) {
-            addMessage("📎 Attached: " + file.name, "user");
-        }
-
-        input.value = "";
-        updateStatus("Connecting to Faheem AI...");
-
-        const loading = addMessage(
-            "Faheem AI is thinking...",
-            "assistant"
-        );
+        let loading = null;
 
         try {
             const attachments = [];
@@ -412,6 +388,23 @@ export function initializeFaheemAI() {
                 attachments.push(await readFile(file));
             }
 
+            if (message) {
+                addMessage(message, "user");
+            }
+
+            files.forEach((file, index) => {
+                addAttachmentMessage(file, attachments[index]);
+            });
+
+            input.value = "";
+
+            updateStatus("Connecting to Faheem AI...");
+
+            loading = addMessage(
+                "Faheem AI is thinking...",
+                "assistant"
+            );
+
             const response = await fetch(API_URL, {
                 method: "POST",
                 headers: {
@@ -424,6 +417,7 @@ export function initializeFaheemAI() {
             });
 
             const responseText = await response.text();
+
             let data;
 
             try {
@@ -454,34 +448,36 @@ export function initializeFaheemAI() {
 
             loading.wrapper.remove();
             addMessage(reply, "assistant");
+
             updateStatus("Connected ✓");
 
         } catch (error) {
             console.error("Faheem AI error:", error);
 
-            loading.content.textContent =
-                "Faheem AI could not respond. " +
-                (error.message || "Please try again.");
+            if (loading) {
+                loading.content.textContent =
+                    "Faheem AI could not respond. " +
+                    (error.message || "Please try again.");
 
-            loading.wrapper.classList.add("error");
+                loading.wrapper.classList.add("error");
+            } else {
+                addMessage(
+                    "Error: " + (error.message || "Please try again."),
+                    "assistant"
+                );
+            }
+
             updateStatus("Connection problem");
 
         } finally {
             sending = false;
             sendButton.disabled = false;
             sendButton.textContent = "Send";
+
             selectedFiles = [];
+            clearFileInputs();
+            showSelectedFiles();
 
-            [
-                "aiFileInput",
-                "aiGalleryInput",
-                "aiCameraInput"
-            ].forEach(id => {
-                const element = document.getElementById(id);
-                if (element) element.value = "";
-            });
-
-            showSelectedFiles([]);
             scrollChat();
         }
     }
