@@ -99,6 +99,11 @@ function initializeFaheemAI() {
     }
 
     let sending = false;
+    let selectedFiles = [];
+
+    /* =====================================
+       STATUS
+    ===================================== */
 
     function updateStatus(message) {
 
@@ -107,19 +112,182 @@ function initializeFaheemAI() {
         }
     }
 
+
+    /* =====================================
+       CHAT SCROLL
+    ===================================== */
+
+    function scrollChat() {
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+
+    /* =====================================
+       COPY MESSAGE
+    ===================================== */
+
+    async function copyText(text, button) {
+
+        try {
+
+            await navigator.clipboard.writeText(text);
+
+            button.textContent = "Copied ✓";
+            button.classList.add("copied");
+
+        } catch (error) {
+
+            const textarea = document.createElement("textarea");
+
+            textarea.value = text;
+            textarea.style.position = "fixed";
+            textarea.style.opacity = "0";
+
+            document.body.appendChild(textarea);
+
+            textarea.select();
+
+            try {
+
+                document.execCommand("copy");
+
+                button.textContent = "Copied ✓";
+                button.classList.add("copied");
+
+            } catch (copyError) {
+
+                button.textContent = "Copy failed";
+
+            }
+
+            textarea.remove();
+        }
+
+        setTimeout(() => {
+
+            button.textContent = "Copy";
+            button.classList.remove("copied");
+
+        }, 2000);
+    }
+
+
+    /* =====================================
+       SPEAK AI RESPONSE
+    ===================================== */
+
+    function speakMessage(text, button) {
+
+        if (!("speechSynthesis" in window)) {
+
+            updateStatus("Voice playback is not supported.");
+            return;
+        }
+
+        window.speechSynthesis.cancel();
+
+        const speech = new SpeechSynthesisUtterance(text);
+
+        speech.lang = "ur-PK";
+        speech.rate = 1;
+        speech.pitch = 1;
+
+        speech.onstart = () => {
+            if (button) button.textContent = "Stop 🔇";
+        };
+
+        speech.onend = () => {
+            if (button) button.textContent = "Listen 🔊";
+        };
+
+        speech.onerror = () => {
+            if (button) button.textContent = "Listen 🔊";
+        };
+
+        if (button) {
+
+            button.onclick = () => {
+
+                if (window.speechSynthesis.speaking) {
+
+                    window.speechSynthesis.cancel();
+                    button.textContent = "Listen 🔊";
+
+                } else {
+
+                    speakMessage(text, button);
+
+                }
+            };
+        }
+
+        window.speechSynthesis.speak(speech);
+    }
+
+
+    /* =====================================
+       ADD CHAT MESSAGE
+    ===================================== */
+
     function addMessage(message, type) {
 
-        const element = document.createElement("div");
+        const wrapper = document.createElement("div");
 
-        element.className = "ai-message " + type;
-        element.textContent = message;
+        wrapper.className = "ai-message " + type;
 
-        chatBox.appendChild(element);
+        const content = document.createElement("div");
 
-        chatBox.scrollTop = chatBox.scrollHeight;
+        content.className = "ai-message-content";
+        content.textContent = message;
 
-        return element;
+        wrapper.appendChild(content);
+
+        if (type === "assistant") {
+
+            const actions = document.createElement("div");
+
+            actions.className = "ai-message-actions";
+
+            const copyButton = document.createElement("button");
+
+            copyButton.type = "button";
+            copyButton.className = "ai-copy-button";
+            copyButton.textContent = "Copy";
+
+            copyButton.addEventListener("click", () => {
+                copyText(message, copyButton);
+            });
+
+            const listenButton = document.createElement("button");
+
+            listenButton.type = "button";
+            listenButton.className = "ai-listen-button";
+            listenButton.textContent = "Listen 🔊";
+
+            listenButton.addEventListener("click", () => {
+                speakMessage(message, listenButton);
+            });
+
+            actions.appendChild(copyButton);
+            actions.appendChild(listenButton);
+
+            wrapper.appendChild(actions);
+        }
+
+        chatBox.appendChild(wrapper);
+
+        scrollChat();
+
+        return {
+            wrapper,
+            content
+        };
     }
+
+
+    /* =====================================
+       AI RESPONSE PARSER
+    ===================================== */
 
     function getReply(data) {
 
@@ -151,29 +319,49 @@ function initializeFaheemAI() {
             }
         }
 
-        if (
-            data.choices?.[0]?.message?.content
-        ) {
+        if (data.choices?.[0]?.message?.content) {
             return data.choices[0].message.content.trim();
         }
 
         return "";
     }
 
-    async function handleSubmit(event) {
 
-        event.preventDefault();
+    /* =====================================
+       FILE TO BASE64
+    ===================================== */
 
-        /*
-         * Stop the previous inline submit handler
-         * from running a second time.
-         */
+    function readFile(file) {
 
-        event.stopImmediatePropagation();
+        return new Promise((resolve, reject) => {
 
-        if (sending) return;
+            const reader = new FileReader();
 
-        const message = input.value.trim();
+            reader.onload = () => {
+
+                resolve({
+                    name: file.name,
+                    type: file.type || "application/octet-stream",
+                    size: file.size,
+                    data: reader.result
+                });
+
+            };
+
+            reader.onerror = () => {
+                reject(new Error("Unable to read " + file.name));
+            };
+
+            reader.readAsDataURL(file);
+        });
+    }
+
+
+    /* =====================================
+       FILE SELECTION
+    ===================================== */
+
+    function getSelectedFiles() {
 
         const fileInput =
             document.getElementById("aiFileInput");
@@ -184,12 +372,302 @@ function initializeFaheemAI() {
         const cameraInput =
             document.getElementById("aiCameraInput");
 
-        const attachedFile =
-            fileInput?.files?.[0] ||
-            galleryInput?.files?.[0] ||
-            cameraInput?.files?.[0];
+        const files = [
+            ...(fileInput?.files || []),
+            ...(galleryInput?.files || []),
+            ...(cameraInput?.files || []),
+            ...selectedFiles
+        ];
 
-        if (!message && !attachedFile) {
+        return [...new Map(
+            files.map(file => [
+                file.name + file.size + file.lastModified,
+                file
+            ])
+        ).values()];
+    }
+
+
+    /* =====================================
+       FILE PREVIEW
+    ===================================== */
+
+    function showSelectedFiles(files) {
+
+        let preview = document.getElementById("aiFilePreview");
+
+        if (!preview) {
+
+            preview = document.createElement("div");
+
+            preview.id = "aiFilePreview";
+            preview.className = "ai-file-preview";
+
+            form.parentNode.insertBefore(preview, form.nextSibling);
+        }
+
+        preview.replaceChildren();
+
+        files.forEach(file => {
+
+            const item = document.createElement("div");
+
+            item.className = "ai-file-item";
+
+            const name = document.createElement("span");
+
+            name.textContent = "📎 " + file.name;
+
+            const remove = document.createElement("button");
+
+            remove.type = "button";
+            remove.textContent = "×";
+            remove.setAttribute("aria-label", "Remove file");
+
+            remove.addEventListener("click", () => {
+
+                selectedFiles = selectedFiles.filter(
+                    selected => selected !== file
+                );
+
+                showSelectedFiles(getSelectedFiles());
+            });
+
+            item.appendChild(name);
+            item.appendChild(remove);
+
+            preview.appendChild(item);
+        });
+    }
+
+
+    /* =====================================
+       CONNECT FILE INPUTS
+    ===================================== */
+
+    [
+        "aiFileInput",
+        "aiGalleryInput",
+        "aiCameraInput"
+    ].forEach(id => {
+
+        const fileInput = document.getElementById(id);
+
+        if (!fileInput) return;
+
+        fileInput.addEventListener("change", () => {
+
+            const files = Array.from(fileInput.files || []);
+
+            selectedFiles.push(...files);
+
+            const uniqueFiles = getSelectedFiles();
+
+            selectedFiles = uniqueFiles;
+
+            showSelectedFiles(uniqueFiles);
+        });
+    });
+
+
+    /* =====================================
+       VOICE INPUT
+    ===================================== */
+
+    const SpeechRecognition =
+        window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
+
+    let recognition = null;
+    let isListening = false;
+
+    function initializeVoiceRecognition(button) {
+
+        if (!SpeechRecognition) {
+
+            button.disabled = true;
+            button.textContent = "Voice unavailable";
+
+            return;
+        }
+
+        recognition = new SpeechRecognition();
+
+        recognition.lang = "ur-PK";
+        recognition.continuous = false;
+        recognition.interimResults = true;
+
+        recognition.onstart = () => {
+
+            isListening = true;
+
+            button.textContent = "Listening... 🎙️";
+
+            updateStatus("Listening to your voice...");
+        };
+
+        recognition.onresult = event => {
+
+            let transcript = "";
+
+            for (
+                let i = event.resultIndex;
+                i < event.results.length;
+                i++
+            ) {
+
+                transcript +=
+                    event.results[i][0].transcript;
+            }
+
+            input.value = transcript;
+        };
+
+        recognition.onerror = event => {
+
+            updateStatus(
+                "Voice error: " + event.error
+            );
+        };
+
+        recognition.onend = () => {
+
+            isListening = false;
+
+            button.textContent = "🎙️ Speak";
+
+            if (input.value.trim()) {
+                updateStatus("Voice input ready.");
+            }
+        };
+
+        button.addEventListener("click", () => {
+
+            if (isListening) {
+
+                recognition.stop();
+
+            } else {
+
+                try {
+
+                    recognition.start();
+
+                } catch (error) {
+
+                    console.error(error);
+                }
+            }
+        });
+    }
+
+
+    /* =====================================
+       EXTRA CHAT BUTTONS
+    ===================================== */
+
+    let toolbar = document.getElementById("aiExtraButtons");
+
+    if (!toolbar) {
+
+        toolbar = document.createElement("div");
+
+        toolbar.id = "aiExtraButtons";
+        toolbar.className = "ai-extra-buttons";
+
+        form.parentNode.insertBefore(toolbar, form);
+    }
+
+    const voiceButton = document.createElement("button");
+
+    voiceButton.type = "button";
+    voiceButton.className = "ai-voice-button";
+    voiceButton.textContent = "🎙️ Speak";
+
+    toolbar.appendChild(voiceButton);
+
+    initializeVoiceRecognition(voiceButton);
+
+
+    /* =====================================
+       FILE BUTTON
+    ===================================== */
+
+    const uploadButton = document.createElement("button");
+
+    uploadButton.type = "button";
+    uploadButton.className = "ai-upload-button";
+    uploadButton.textContent = "📎 Attach File";
+
+    uploadButton.addEventListener("click", () => {
+
+        const fileInput =
+            document.getElementById("aiFileInput");
+
+        if (fileInput) {
+            fileInput.click();
+        } else {
+            updateStatus("File input is not available.");
+        }
+    });
+
+    toolbar.appendChild(uploadButton);
+
+
+    /* =====================================
+       CLEAR CHAT BUTTON
+    ===================================== */
+
+    let clearButton = document.getElementById("aiClearChat");
+
+    if (!clearButton) {
+
+        clearButton = document.createElement("button");
+
+        clearButton.id = "aiClearChat";
+        clearButton.type = "button";
+        clearButton.className = "ai-clear-button";
+        clearButton.textContent = "Clear Chat";
+
+        toolbar.appendChild(clearButton);
+    }
+
+    clearButton.addEventListener("click", () => {
+
+        if (!confirm("Are you sure you want to clear the chat?")) {
+            return;
+        }
+
+        chatBox.replaceChildren();
+
+        selectedFiles = [];
+
+        showSelectedFiles([]);
+
+        if (window.speechSynthesis) {
+            window.speechSynthesis.cancel();
+        }
+
+        updateStatus("Chat cleared.");
+    });
+
+
+    /* =====================================
+       SEND MESSAGE
+    ===================================== */
+
+    async function handleSubmit(event) {
+
+        event.preventDefault();
+        event.stopImmediatePropagation();
+
+        if (sending) return;
+
+        const message = input.value.trim();
+
+        const files = getSelectedFiles();
+
+        if (!message && files.length === 0) {
             input.focus();
             return;
         }
@@ -203,10 +681,10 @@ function initializeFaheemAI() {
             addMessage(message, "user");
         }
 
-        if (attachedFile) {
+        for (const file of files) {
 
             addMessage(
-                "Attached: " + attachedFile.name,
+                "📎 Attached: " + file.name,
                 "user"
             );
         }
@@ -222,12 +700,20 @@ function initializeFaheemAI() {
 
         try {
 
-            const requestMessage = attachedFile
-                ? message +
-                  (message ? "\n\n" : "") +
-                  "Attached file name: " +
-                  attachedFile.name
-                : message;
+            const attachments = [];
+
+            for (const file of files) {
+
+                if (file.size > 8 * 1024 * 1024) {
+
+                    throw new Error(
+                        file.name +
+                        " is larger than 8 MB."
+                    );
+                }
+
+                attachments.push(await readFile(file));
+            }
 
             const response = await fetch(API_URL, {
 
@@ -238,7 +724,11 @@ function initializeFaheemAI() {
                 },
 
                 body: JSON.stringify({
-                    message: requestMessage
+
+                    message: message,
+
+                    attachments: attachments
+
                 })
 
             });
@@ -248,8 +738,11 @@ function initializeFaheemAI() {
             let data;
 
             try {
+
                 data = JSON.parse(responseText);
+
             } catch {
+
                 data = responseText;
             }
 
@@ -269,24 +762,29 @@ function initializeFaheemAI() {
             const reply = getReply(data);
 
             if (!reply) {
+
                 throw new Error(
                     "AI server returned no readable answer."
                 );
             }
 
-            loading.textContent = reply;
+            /* Replace loading message with AI response */
 
-            updateStatus("Connected");
+            loading.wrapper.remove();
+
+            addMessage(reply, "assistant");
+
+            updateStatus("Connected ✓");
 
         } catch (error) {
 
             console.error("Faheem AI error:", error);
 
-            loading.textContent =
+            loading.content.textContent =
                 "Faheem AI could not respond. " +
                 (error.message || "Please try again.");
 
-            loading.classList.add("error");
+            loading.wrapper.classList.add("error");
 
             updateStatus("Connection problem");
 
@@ -297,24 +795,31 @@ function initializeFaheemAI() {
             sendButton.disabled = false;
             sendButton.textContent = "Send";
 
-            if (fileInput) fileInput.value = "";
-            if (galleryInput) galleryInput.value = "";
-            if (cameraInput) cameraInput.value = "";
+            selectedFiles = [];
 
-            /*
-             * Scroll inside the chat only.
-             * Do not move the whole webpage.
-             */
+            [
+                "aiFileInput",
+                "aiGalleryInput",
+                "aiCameraInput"
+            ].forEach(id => {
 
-            chatBox.scrollTop = chatBox.scrollHeight;
+                const element = document.getElementById(id);
 
+                if (element) {
+                    element.value = "";
+                }
+            });
+
+            showSelectedFiles([]);
+
+            scrollChat();
         }
     }
 
-    /*
-     * Capture phase prevents the older inline
-     * handler from submitting the same message twice.
-     */
+
+    /* =====================================
+       FORM EVENT
+    ===================================== */
 
     form.addEventListener(
         "submit",
@@ -323,7 +828,6 @@ function initializeFaheemAI() {
     );
 
     console.log("Faheem AI controller initialized.");
-
 }
 
 
@@ -369,14 +873,12 @@ function initializeToolSearch() {
 
             noToolsMessage.style.display =
                 visibleCount === 0 ? "block" : "none";
-
         }
     }
 
     searchInput.addEventListener("input", searchTools);
 
     searchTools();
-
 }
 
 
@@ -427,10 +929,8 @@ function initializeToolButtons() {
                 "Tool function not available:",
                 action
             );
-
         }
     });
-
 }
 
 
@@ -444,7 +944,6 @@ window.addEventListener("error", event => {
         "World Online Tools Error:",
         event.message
     );
-
 });
 
 
@@ -456,7 +955,6 @@ window.addEventListener(
             "World Online Tools Promise Error:",
             event.reason
         );
-
     }
 );
 
@@ -477,7 +975,6 @@ function startWorldOnlineTools() {
     initializeFaheemAI();
     initializeToolSearch();
     initializeToolButtons();
-
 }
 
 
@@ -496,7 +993,6 @@ if (document.readyState === "loading") {
 } else {
 
     startWorldOnlineTools();
-
 }
 
 
