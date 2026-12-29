@@ -6,9 +6,7 @@
    FAHEEM BALOCH
 ========================================= */
 
-/* =========================================
-   IMPORT MAIN MODULES
-========================================= */
+/* IMPORT MAIN MODULES */
 
 import * as Core from "./core.js";
 import * as ImageTools from "./image-tools.js";
@@ -16,7 +14,6 @@ import * as TextTools from "./text-tools.js";
 import * as CodeTools from "./code-tools.js";
 
 import { formatCode } from "./code-formatter.js";
-import { initializeFaheemAI } from "./faheem-ai.js";
 
 import {
     initializeToolSearch,
@@ -24,9 +21,7 @@ import {
 } from "./tools-ui.js";
 
 
-/* =========================================
-   GLOBAL MODULE CONNECTION
-========================================= */
+/* GLOBAL MODULE CONNECTION */
 
 window.WOT = Core.WOT;
 
@@ -42,9 +37,7 @@ Object.assign(
 );
 
 
-/* =========================================
-   GLOBAL ERROR HANDLING
-========================================= */
+/* GLOBAL ERROR HANDLING */
 
 window.addEventListener("error", event => {
     console.error(
@@ -61,9 +54,7 @@ window.addEventListener("unhandledrejection", event => {
 });
 
 
-/* =========================================
-   INITIALIZE WEBSITE
-========================================= */
+/* INITIALIZE WEBSITE */
 
 let websiteInitialized = false;
 
@@ -75,34 +66,23 @@ function startWorldOnlineTools() {
 
     console.log("World Online Tools initialized.");
 
-    /* Faheem AI */
-    try {
-        initializeFaheemAI();
-    } catch (error) {
-        console.error("Faheem AI initialization error:", error);
-    }
-
-    /* Tool Search */
     try {
         initializeToolSearch();
     } catch (error) {
         console.error("Tool Search initialization error:", error);
     }
 
-    /* Tool Buttons */
     try {
         initializeToolButtons();
     } catch (error) {
         console.error("Tool Buttons initialization error:", error);
     }
 
-    console.log("All available modules connected.");
+    console.log("All available website modules connected.");
 }
 
 
-/* =========================================
-   DOM READY
-========================================= */
+/* DOM READY */
 
 if (document.readyState === "loading") {
 
@@ -119,9 +99,7 @@ if (document.readyState === "loading") {
 }
 
 
-/* =========================================
-   PROJECT IDENTITY
-========================================= */
+/* PROJECT IDENTITY */
 
 console.log(
     "WORLD ONLINE TOOLS | FAHEEM BALOCH"
