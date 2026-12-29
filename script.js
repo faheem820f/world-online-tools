@@ -40,12 +40,81 @@ Object.assign(
 
 
 /* =========================================
+   CODE FORMATTER CONNECTION
+========================================= */
+
+async function formatCode() {
+
+    const choice = prompt(
+
+        "Choose code format:\n\n" +
+        "1 = HTML\n" +
+        "2 = CSS\n" +
+        "3 = JavaScript\n" +
+        "4 = JSON",
+
+        "1"
+
+    );
+
+    if (choice === null) {
+        return;
+    }
+
+    try {
+
+        switch (choice) {
+
+            case "1":
+                return await CodeTools.formatHTML();
+
+            case "2":
+                return await CodeTools.formatCSS();
+
+            case "3":
+                return await CodeTools.formatJavaScript();
+
+            case "4":
+                return CodeTools.formatJSON();
+
+            default:
+
+                alert(
+                    "Please choose a number from 1 to 4."
+                );
+
+                return null;
+
+        }
+
+    } catch (error) {
+
+        console.error(
+            "Code formatting error:",
+            error
+        );
+
+        alert(
+            "Unable to format code. Please try again."
+        );
+
+        return null;
+
+    }
+}
+
+window.formatCode = formatCode;
+
+
+/* =========================================
    WEBSITE INITIALIZATION
 ========================================= */
 
 function initializeWorldTools() {
 
-    console.log("World Online Tools initialized.");
+    console.log(
+        "World Online Tools initialized."
+    );
 
     console.log("Core Module: Connected");
 
@@ -54,6 +123,8 @@ function initializeWorldTools() {
     console.log("Text Tools: Connected");
 
     console.log("Code Tools: Connected");
+
+    console.log("Video Tools: Loaded through index.html");
 
 }
 
@@ -64,26 +135,61 @@ function initializeWorldTools() {
 
 function initializeToolSearch() {
 
-    const searchInput = document.getElementById("toolSearch");
+    const searchInput =
+        document.getElementById("toolSearch");
 
-    if (!searchInput) return;
+    const noToolsMessage =
+        document.getElementById("noToolsMessage");
 
-    searchInput.addEventListener("input", () => {
+    const toolsGrid =
+        document.getElementById("toolsGrid");
 
-        const query = searchInput.value.toLowerCase().trim();
+    if (!searchInput || !toolsGrid) {
+        return;
+    }
 
-        const cards = document.querySelectorAll(".tool-card");
+    const cards =
+        toolsGrid.querySelectorAll(".tool-card");
+
+    function searchTools() {
+
+        const query =
+            searchInput.value.toLowerCase().trim();
+
+        let visibleCount = 0;
 
         cards.forEach(card => {
 
-            const content = card.textContent.toLowerCase();
+            const content =
+                card.textContent.toLowerCase();
+
+            const matched =
+                content.includes(query);
 
             card.style.display =
-                content.includes(query) ? "" : "none";
+                matched ? "" : "none";
+
+            if (matched) {
+                visibleCount++;
+            }
 
         });
 
-    });
+        if (noToolsMessage) {
+
+            noToolsMessage.style.display =
+                visibleCount === 0 ? "block" : "none";
+
+        }
+
+    }
+
+    searchInput.addEventListener(
+        "input",
+        searchTools
+    );
+
+    searchTools();
 
 }
 
@@ -102,35 +208,51 @@ window.addEventListener("error", event => {
 });
 
 
-window.addEventListener("unhandledrejection", event => {
+window.addEventListener(
+    "unhandledrejection",
+    event => {
 
-    console.error(
-        "World Online Tools Promise Error:",
-        event.reason
-    );
+        console.error(
+            "World Online Tools Promise Error:",
+            event.reason
+        );
 
-});
+    }
+);
 
 
 /* =========================================
    START WEBSITE
 ========================================= */
 
-if (document.readyState === "loading") {
-
-    document.addEventListener("DOMContentLoaded", () => {
-
-        initializeWorldTools();
-        initializeToolSearch();
-
-    });
-
-} else {
+function startWorldOnlineTools() {
 
     initializeWorldTools();
+
     initializeToolSearch();
 
 }
 
 
-console.log("WORLD ONLINE TOOLS | FAHEEM BALOCH");
+if (document.readyState === "loading") {
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        startWorldOnlineTools,
+        { once: true }
+    );
+
+} else {
+
+    startWorldOnlineTools();
+
+}
+
+
+/* =========================================
+   FINAL MESSAGE
+========================================= */
+
+console.log(
+    "WORLD ONLINE TOOLS | FAHEEM BALOCH"
+);
