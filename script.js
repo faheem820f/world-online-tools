@@ -12,7 +12,7 @@ import * as Core from "./core.js";
 // Import Image Tools
 import * as ImageTools from "./image-tools.js";
 
-// Import Text & API Tools
+// Import Text Tools
 import * as TextTools from "./text-tools.js";
 
 // Import Developer Tools
@@ -43,36 +43,36 @@ Object.assign(
    WEBSITE INITIALIZATION
 ========================================= */
 
-document.addEventListener("DOMContentLoaded", () => {
+function initializeWorldTools() {
 
     console.log("World Online Tools initialized.");
 
-    console.log("Core Module:", "Connected");
+    console.log("Core Module: Connected");
 
-    console.log("Image Tools:", "Connected");
+    console.log("Image Tools: Connected");
 
-    console.log("Text Tools:", "Connected");
+    console.log("Text Tools: Connected");
 
-    console.log("Code Tools:", "Connected");
+    console.log("Code Tools: Connected");
 
-});
+}
 
 
 /* =========================================
    TOOL SEARCH
 ========================================= */
 
-const searchInput = document.getElementById("toolSearch");
+function initializeToolSearch() {
 
-if (searchInput) {
+    const searchInput = document.getElementById("toolSearch");
+
+    if (!searchInput) return;
 
     searchInput.addEventListener("input", () => {
 
         const query = searchInput.value.toLowerCase().trim();
 
-        const cards = document.querySelectorAll(
-            ".tool-card"
-        );
+        const cards = document.querySelectorAll(".tool-card");
 
         cards.forEach(card => {
 
@@ -112,8 +112,25 @@ window.addEventListener("unhandledrejection", event => {
 });
 
 
-console.log(
-    "WORLD ONLINE TOOLS | FAHEEM BALOCH"
-);
+/* =========================================
+   START WEBSITE
+========================================= */
 
-      
+if (document.readyState === "loading") {
+
+    document.addEventListener("DOMContentLoaded", () => {
+
+        initializeWorldTools();
+        initializeToolSearch();
+
+    });
+
+} else {
+
+    initializeWorldTools();
+    initializeToolSearch();
+
+}
+
+
+console.log("WORLD ONLINE TOOLS | FAHEEM BALOCH");
