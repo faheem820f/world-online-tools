@@ -9,10 +9,11 @@
 (function () {
 
     let videoEngine = null;
-    let videoEngineLoading = false;
+    let videoEnginePromise = null;
+    let isProcessing = false;
+    let resultURL = null;
 
     const MAX_VIDEO_SIZE = 100 * 1024 * 1024;
-
 
     /* =========================================
        1. ELEMENTS
@@ -30,7 +31,6 @@
         return document.getElementById("videoResult");
     }
 
-
     /* =========================================
        2. STATUS
     ========================================= */
@@ -46,20 +46,18 @@
         console.log("Video Tools:", message);
     }
 
-
     function getVideoEngineStatus() {
 
         if (videoEngine) {
             return "Video engine is ready.";
         }
 
-        if (videoEngineLoading) {
+        if (videoEnginePromise) {
             return "Video engine is loading.";
         }
 
         return "Video engine has not been loaded.";
     }
-
 
     /* =========================================
        3. SELECT VIDEO
@@ -77,7 +75,6 @@
         input.click();
     }
 
-
     /* =========================================
        4. VALIDATE VIDEO
     ========================================= */
@@ -86,7 +83,7 @@
 
         const input = getVideoInput();
 
-        if (!input || !input.files.length) {
+        if (!input || !input.files || !input.files.length) {
 
             alert("Please select a video first.");
 
@@ -109,9 +106,15 @@
             return null;
         }
 
+        if (file.size === 0) {
+
+            alert("The selected video is empty.");
+
+            return null;
+        }
+
         return file;
     }
-
 
     /* =========================================
        5. LOAD VIDEO ENGINE
@@ -123,129 +126,197 @@
             return videoEngine;
         }
 
-        if (videoEngineLoading) {
-
-            throw new Error(
-                "Video engine is already loading."
-            );
+        if (videoEnginePromise) {
+            return videoEnginePromise;
         }
 
-        videoEngineLoading = true;
+        videoEnginePromise = (async function () {
 
-        showVideoStatus("Loading video engine...");
+            showVideoStatus("Loading video engine...");
 
-        try {
+            try {
 
-            const { FFmpeg } = await import(
-                "https://esm.sh/@ffmpeg/ffmpeg@0.12.10"
-            );
+                const { FFmpeg } = await import(
+                    "https://esm.sh/@ffmpeg/ffmpeg@0.12.10"
+                );
 
-            const { toBlobURL } = await import(
-                "https://esm.sh/@ffmpeg/util@0.12.1"
-            );
+                const { toBlobURL } = await import(
+                    "https://esm.sh/@ffmpeg/util@0.12.1"
+                );
 
-            const engine = new FFmpeg();
+                const engine = new FFmpeg();
 
-            engine.on("log", ({ message }) => {
+                engine.on("log", ({ message }) => {
 
-                console.log("FFmpeg:", message);
+                    console.log("FFmpeg:", message);
 
-            });
+                });
 
-            engine.on("progress", ({ progress }) => {
+                engine.on("progress", ({ progress }) => {
 
-                const percentage = Math.min(
-                    100,
-                    Math.round(progress * 100)
+                    const percentage = Math.min(
+                        100,
+                        Math.max(0, Math.round(progress * 100))
+                    );
+
+                    showVideoStatus(
+                        "Processing video: " +
+                        percentage +
+                        "%"
+                    );
+
+                });
+
+                const baseURL =
+                    "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd";
+
+                const coreURL = await toBlobURL(
+                    baseURL + "/ffmpeg-core.js",
+                    "text/javascript"
+                );
+
+                const wasmURL = await toBlobURL(
+                    baseURL + "/ffmpeg-core.wasm",
+                    "application/wasm"
+                );
+
+                await engine.load({
+
+                    coreURL: coreURL,
+
+                    wasmURL: wasmURL
+
+                });
+
+                videoEngine = engine;
+
+                showVideoStatus("Video engine ready.");
+
+                return engine;
+
+            } catch (error) {
+
+                videoEngine = null;
+
+                console.error(
+                    "Video engine loading error:",
+                    error
                 );
 
                 showVideoStatus(
-                    "Processing video: " +
-                    percentage +
-                    "%"
+                    "Unable to load video engine. Check your internet connection."
                 );
 
-            });
+                throw error;
 
-            const baseURL =
-                "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd";
+            } finally {
 
-            await engine.load({
+                videoEnginePromise = null;
 
-                coreURL: await toBlobURL(
-                    baseURL + "/ffmpeg-core.js",
-                    "text/javascript"
-                ),
+            }
 
-                wasmURL: await toBlobURL(
-                    baseURL + "/ffmpeg-core.wasm",
-                    "application/wasm"
-                )
+        })();
 
-            });
-
-            videoEngine = engine;
-
-            showVideoStatus("Video engine ready.");
-
-            return videoEngine;
-
-        } catch (error) {
-
-            videoEngine = null;
-
-            console.error("Video engine error:", error);
-
-            showVideoStatus(
-                "Unable to load video engine."
-            );
-
-            throw error;
-
-        } finally {
-
-            videoEngineLoading = false;
-
-        }
+        return videoEnginePromise;
     }
 
+    /* =========================================
+       6. CLEAR OLD RESULT
+    ========================================= */
+
+    function clearVideoResult() {
+
+        const box = getResultBox();
+
+        if (resultURL) {
+
+            URL.revokeObjectURL(resultURL);
+
+            resultURL = null;
+        }
+
+        if (box) {
+            box.replaceChildren();
+        }
+
+        showVideoStatus("");
+
+    }
 
     /* =========================================
-       6. PROCESS VIDEO
+       7. PROCESS VIDEO
     ========================================= */
 
     async function processVideo(options) {
 
+        if (isProcessing) {
+
+            showVideoStatus(
+                "Another video operation is already running."
+            );
+
+            return;
+        }
+
+        if (!options || !options.extension || !options.arguments) {
+
+            alert("Invalid video operation.");
+
+            return;
+        }
+
         const file = getSelectedVideo();
 
-        if (!file) return;
+        if (!file) {
+            return;
+        }
 
-        let engine;
+        isProcessing = true;
 
-        let inputName;
-        let outputName;
+        let engine = null;
+
+        let inputName = null;
+
+        let outputName = null;
 
         try {
 
-            engine = await loadVideoEngine();
+            clearVideoResult();
 
             showVideoStatus("Preparing video...");
 
-            const extension =
-                file.name.split(".").pop().toLowerCase();
+            engine = await loadVideoEngine();
+
+            const originalExtension =
+                file.name.includes(".")
+                    ? file.name.split(".").pop().toLowerCase()
+                    : "mp4";
+
+            const safeExtension =
+                /^[a-z0-9]{1,8}$/.test(originalExtension)
+                    ? originalExtension
+                    : "mp4";
+
+            const operationID =
+                Date.now() + "_" +
+                Math.random().toString(36).slice(2, 8);
 
             inputName =
-                "input_" + Date.now() + "." + extension;
+                "input_" + operationID + "." + safeExtension;
 
             outputName =
                 "output_" +
-                Date.now() +
+                operationID +
                 "." +
                 options.extension;
+
+            showVideoStatus("Reading video file...");
 
             const fileData = new Uint8Array(
                 await file.arrayBuffer()
             );
+
+            showVideoStatus("Loading video into processor...");
 
             await engine.writeFile(
                 inputName,
@@ -255,11 +326,16 @@
             showVideoStatus("Processing video...");
 
             const command = [
+
                 "-y",
+
                 "-i",
                 inputName,
+
                 ...options.arguments,
+
                 outputName
+
             ];
 
             const exitCode = await engine.exec(command);
@@ -267,69 +343,111 @@
             if (exitCode !== 0) {
 
                 throw new Error(
-                    "Video processing failed."
+                    "FFmpeg returned an unsuccessful exit code."
                 );
             }
 
-            const outputData =
-                await engine.readFile(outputName);
+            showVideoStatus("Preparing download...");
+
+            const outputData = await engine.readFile(
+                outputName
+            );
 
             const blob = new Blob(
+
                 [outputData],
-                { type: options.mimeType }
+
+                {
+                    type: options.mimeType
+                }
+
             );
 
             if (!blob.size) {
 
                 throw new Error(
-                    "Generated video is empty."
+                    "Generated file is empty."
                 );
             }
 
-            const url = URL.createObjectURL(blob);
-
             const box = getResultBox();
 
-            if (box) {
+            if (!box) {
 
-                box.replaceChildren();
+                throw new Error(
+                    "Video result area not found."
+                );
+            }
 
-                const heading =
-                    document.createElement("h3");
+            resultURL = URL.createObjectURL(blob);
 
-                heading.textContent =
-                    "Your video is ready!";
+            /* RESULT HEADING */
 
-                const download =
-                    document.createElement("a");
+            const heading =
+                document.createElement("h3");
 
-                download.href = url;
+            heading.textContent =
+                "Your file is ready!";
 
-                download.download = outputName;
+            /* VIDEO OR AUDIO PREVIEW */
 
-                download.textContent =
-                    "⬇ Download " + outputName;
+            let preview;
 
-                download.className = "btn";
+            if (options.mimeType.startsWith("audio/")) {
 
-                const preview =
-                    document.createElement("video");
+                preview = document.createElement("audio");
 
-                preview.src = url;
+                preview.controls = true;
+
+            } else {
+
+                preview = document.createElement("video");
 
                 preview.controls = true;
 
                 preview.playsInline = true;
 
-                preview.style.maxWidth = "100%";
-
-                box.appendChild(heading);
-
-                box.appendChild(preview);
-
-                box.appendChild(download);
-
             }
+
+            preview.src = resultURL;
+
+            preview.style.maxWidth = "100%";
+
+            /* DOWNLOAD BUTTON */
+
+            const download =
+                document.createElement("a");
+
+            download.href = resultURL;
+
+            download.download = outputName;
+
+            download.textContent =
+                "⬇ Download " + outputName;
+
+            download.className = "btn";
+
+            /* FILE INFORMATION */
+
+            const information =
+                document.createElement("p");
+
+            information.textContent =
+                "File size: " +
+                (blob.size / (1024 * 1024)).toFixed(2) +
+                " MB";
+
+            box.replaceChildren(
+
+                heading,
+
+                preview,
+
+                information,
+
+                download
+
+            );
 
             showVideoStatus(
                 "Video processing completed successfully."
@@ -339,17 +457,25 @@
 
         } catch (error) {
 
-            console.error("Video processing error:", error);
+            console.error(
+                "Video processing error:",
+                error
+            );
 
             showVideoStatus(
                 "Video processing failed. Please try again."
             );
 
             alert(
-                "Video processing failed. " +
-                "Please check your internet connection " +
-                "and try a smaller video."
+                "Video processing failed.\n\n" +
+                "Possible reasons:\n" +
+                "1. Internet connection problem.\n" +
+                "2. Unsupported video format.\n" +
+                "3. Insufficient device memory.\n" +
+                "4. Video processing engine error."
             );
+
+            return null;
 
         } finally {
 
@@ -367,22 +493,21 @@
 
                 } catch (cleanupError) {
 
-                    console.log(
+                    console.warn(
                         "Temporary file cleanup:",
                         cleanupError
                     );
 
                 }
-
             }
 
-        }
+            isProcessing = false;
 
+        }
     }
 
-
     /* =========================================
-       7. VIDEO CONVERTER
+       8. VIDEO CONVERTER
     ========================================= */
 
     async function convertVideo() {
@@ -397,7 +522,9 @@
 
         );
 
-        if (choice === null) return;
+        if (choice === null) {
+            return;
+        }
 
         if (choice === "1") {
 
@@ -409,17 +536,23 @@
 
                 arguments: [
 
-                    "-c:v", "libx264",
+                    "-c:v",
+                    "libx264",
 
-                    "-preset", "ultrafast",
+                    "-preset",
+                    "ultrafast",
 
-                    "-crf", "28",
+                    "-crf",
+                    "28",
 
-                    "-c:a", "aac",
+                    "-c:a",
+                    "aac",
 
-                    "-b:a", "128k",
+                    "-b:a",
+                    "128k",
 
-                    "-movflags", "+faststart"
+                    "-movflags",
+                    "+faststart"
 
                 ]
 
@@ -435,11 +568,14 @@
 
                 arguments: [
 
-                    "-c:v", "libvpx",
+                    "-c:v",
+                    "libvpx",
 
-                    "-b:v", "1M",
+                    "-b:v",
+                    "1M",
 
-                    "-c:a", "libvorbis"
+                    "-c:a",
+                    "libvorbis"
 
                 ]
 
@@ -450,12 +586,10 @@
             alert("Please choose 1 or 2.");
 
         }
-
     }
 
-
     /* =========================================
-       8. VIDEO EDITOR
+       9. VIDEO EDITOR
     ========================================= */
 
     async function editVideo() {
@@ -474,8 +608,9 @@
 
         );
 
-        if (choice === null) return;
-
+        if (choice === null) {
+            return;
+        }
 
         /* COMPRESS VIDEO */
 
@@ -489,22 +624,27 @@
 
                 arguments: [
 
-                    "-c:v", "libx264",
+                    "-c:v",
+                    "libx264",
 
-                    "-preset", "ultrafast",
+                    "-preset",
+                    "ultrafast",
 
-                    "-crf", "32",
+                    "-crf",
+                    "32",
 
-                    "-c:a", "aac",
+                    "-c:a",
+                    "aac",
 
-                    "-b:a", "96k",
+                    "-b:a",
+                    "96k",
 
-                    "-movflags", "+faststart"
+                    "-movflags",
+                    "+faststart"
 
                 ]
 
             });
-
 
         /* EXTRACT AUDIO */
 
@@ -520,14 +660,15 @@
 
                     "-vn",
 
-                    "-c:a", "aac",
+                    "-c:a",
+                    "aac",
 
-                    "-b:a", "128k"
+                    "-b:a",
+                    "128k"
 
                 ]
 
             });
-
 
         /* REMOVE SOUND */
 
@@ -541,15 +682,19 @@
 
                 arguments: [
 
-                    "-c:v", "libx264",
+                    "-c:v",
+                    "libx264",
 
-                    "-preset", "ultrafast",
+                    "-preset",
+                    "ultrafast",
 
-                    "-crf", "23",
+                    "-crf",
+                    "23",
 
                     "-an",
 
-                    "-movflags", "+faststart"
+                    "-movflags",
+                    "+faststart"
 
                 ]
 
@@ -560,26 +705,7 @@
             alert("Please choose 1, 2 or 3.");
 
         }
-
     }
-
-
-    /* =========================================
-       9. CLEAR VIDEO RESULT
-    ========================================= */
-
-    function clearVideoResult() {
-
-        const box = getResultBox();
-
-        if (box) {
-            box.replaceChildren();
-        }
-
-        showVideoStatus("");
-
-    }
-
 
     /* =========================================
        10. GLOBAL CONNECTION
@@ -600,7 +726,6 @@
     window.getVideoEngineStatus = getVideoEngineStatus;
 
     window.clearVideoResult = clearVideoResult;
-
 
     /* =========================================
        11. INITIALIZATION
