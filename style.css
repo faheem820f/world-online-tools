@@ -1,128 +1,1155 @@
-"use strict";
-
 /* =========================================
    WORLD ONLINE TOOLS
-   MAIN SCRIPT CONTROLLER
+   PREMIUM RESPONSIVE DESIGN
    FAHEEM BALOCH
 ========================================= */
 
 /* =========================================
-   IMPORT MAIN MODULES
+   1. ROOT VARIABLES
 ========================================= */
 
-import * as Core from "./core.js";
-import * as ImageTools from "./image-tools.js";
-import * as TextTools from "./text-tools.js";
-import * as CodeTools from "./code-tools.js";
+:root {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --secondary: #7c3aed;
+    --accent: #06b6d4;
 
-import { formatCode } from "./code-formatter.js";
-import { initializeFaheemAI } from "./faheem-ai.js";
+    --background: #f5f7ff;
+    --surface: #ffffff;
+    --surface-soft: #eef2ff;
 
-import {
-    initializeToolSearch,
-    initializeToolButtons
-} from "./tools-ui.js";
+    --text: #172033;
+    --text-light: #64748b;
+    --border: #e2e8f0;
 
+    --success: #16a34a;
+    --danger: #dc2626;
+    --warning: #d97706;
 
-/* =========================================
-   GLOBAL MODULE CONNECTION
-========================================= */
+    --gradient: linear-gradient(135deg, #2563eb, #7c3aed);
+    --gradient-soft: linear-gradient(135deg, #eff6ff, #f5f3ff);
 
-window.WOT = Core.WOT;
+    --shadow: 0 8px 30px rgba(15, 23, 42, 0.08);
+    --shadow-hover: 0 14px 38px rgba(37, 99, 235, 0.16);
 
-Object.assign(
-    window,
-    Core,
-    ImageTools,
-    TextTools,
-    CodeTools,
-    {
-        formatCode
-    }
-);
+    --radius: 16px;
+    --radius-small: 10px;
 
-
-/* =========================================
-   GLOBAL ERROR HANDLING
-========================================= */
-
-window.addEventListener("error", event => {
-    console.error(
-        "World Online Tools Error:",
-        event.message
-    );
-});
-
-window.addEventListener("unhandledrejection", event => {
-    console.error(
-        "World Online Tools Promise Error:",
-        event.reason
-    );
-});
-
-
-/* =========================================
-   INITIALIZE WEBSITE
-========================================= */
-
-let websiteInitialized = false;
-
-function startWorldOnlineTools() {
-
-    if (websiteInitialized) return;
-
-    websiteInitialized = true;
-
-    console.log("World Online Tools initialized.");
-
-    /* Faheem AI */
-    try {
-        initializeFaheemAI();
-    } catch (error) {
-        console.error("Faheem AI initialization error:", error);
-    }
-
-    /* Tool Search */
-    try {
-        initializeToolSearch();
-    } catch (error) {
-        console.error("Tool Search initialization error:", error);
-    }
-
-    /* Tool Buttons */
-    try {
-        initializeToolButtons();
-    } catch (error) {
-        console.error("Tool Buttons initialization error:", error);
-    }
-
-    console.log("All available modules connected.");
+    --transition: 0.25s ease;
 }
 
 
 /* =========================================
-   DOM READY
+   2. RESET AND GLOBAL
 ========================================= */
 
-if (document.readyState === "loading") {
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
 
-    document.addEventListener(
-        "DOMContentLoaded",
-        startWorldOnlineTools,
-        { once: true }
-    );
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 90px;
+}
 
-} else {
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--background);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
 
-    startWorldOnlineTools();
+button,
+input,
+textarea,
+select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+img,
+video {
+    max-width: 100%;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+section {
+    width: 100%;
+}
+
+::selection {
+    background: #bfdbfe;
+    color: #172554;
+}
+
+.container,
+.section-container {
+    width: min(1150px, 92%);
+    margin: auto;
+}
+
+.section-padding {
+    padding: 75px 0;
+}
+
+.section-title {
+    text-align: center;
+    font-size: clamp(26px, 4vw, 38px);
+    font-weight: 800;
+    margin-bottom: 12px;
+    color: var(--text);
+}
+
+.section-description {
+    text-align: center;
+    color: var(--text-light);
+    max-width: 700px;
+    margin: 0 auto 35px;
+}
+
+
+/* =========================================
+   3. HEADER
+========================================= */
+
+.site-header,
+header.site-header {
+    width: 100%;
+    background: var(--gradient);
+    color: #ffffff;
+    position: relative;
+    z-index: 100;
+    box-shadow: 0 4px 18px rgba(37, 99, 235, 0.2);
+}
+
+.header-container {
+    width: min(1200px, 94%);
+    min-height: 76px;
+    margin: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.site-logo,
+.logo,
+.header-logo {
+    color: #ffffff;
+    font-size: 23px;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+}
+
+.site-logo span,
+.logo span {
+    color: #bfdbfe;
+}
+
+.main-nav {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+}
+
+.main-nav a {
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    transition: var(--transition);
+}
+
+.main-nav a:hover {
+    color: #dbeafe;
+    transform: translateY(-2px);
+}
+
+.menu-toggle,
+.nav-toggle {
+    display: none;
+    border: 1px solid rgba(255,255,255,0.4);
+    background: rgba(255,255,255,0.12);
+    color: #ffffff;
+    padding: 9px 13px;
+    border-radius: 9px;
+}
+
+
+/* =========================================
+   4. HERO SECTION
+========================================= */
+
+.hero-section {
+    padding: 85px 20px;
+    background:
+        radial-gradient(circle at top right, #ddd6fe 0, transparent 35%),
+        linear-gradient(135deg, #eff6ff, #ffffff 55%, #f5f3ff);
+    text-align: center;
+}
+
+.hero-content {
+    max-width: 850px;
+    margin: auto;
+}
+
+.hero-tagline {
+    display: inline-block;
+    background: #dbeafe;
+    color: #1d4ed8;
+    padding: 8px 17px;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 800;
+    margin-bottom: 20px;
+}
+
+.hero-section h1 {
+    font-size: clamp(34px, 6vw, 58px);
+    line-height: 1.15;
+    font-weight: 900;
+    margin-bottom: 20px;
+    color: #172554;
+}
+
+.hero-section h1 span {
+    background: var(--gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.hero-section p {
+    color: #475569;
+    font-size: 17px;
+    max-width: 680px;
+    margin: 0 auto 28px;
+}
+
+.hero-buttons {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 13px;
+}
+
+
+/* =========================================
+   5. BUTTONS
+========================================= */
+
+.btn,
+.primary-button,
+.secondary-button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 23px;
+    border: none;
+    border-radius: 11px;
+    font-size: 14px;
+    font-weight: 800;
+    transition: var(--transition);
+    cursor: pointer;
+}
+
+.btn-primary,
+.primary-button {
+    background: var(--gradient);
+    color: #ffffff;
+    box-shadow: 0 5px 15px rgba(37, 99, 235, 0.2);
+}
+
+.btn-primary:hover,
+.primary-button:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-hover);
+}
+
+.btn-secondary,
+.secondary-button {
+    background: #ffffff;
+    color: var(--primary);
+    border: 1px solid #bfdbfe;
+}
+
+.btn-secondary:hover,
+.secondary-button:hover {
+    background: #eff6ff;
+    transform: translateY(-2px);
+}
+
+button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+
+/* =========================================
+   6. GENERAL CARDS
+========================================= */
+
+.card,
+.info-card,
+.premium-card,
+.offer-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    transition: var(--transition);
+}
+
+.card:hover,
+.info-card:hover,
+.offer-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-hover);
+}
+
+
+/* =========================================
+   7. FAHEEM AI SECTION
+========================================= */
+
+#ai,
+.ai-section {
+    padding: 75px 15px;
+    background: #ffffff;
+}
+
+.ai-section {
+    max-width: 100%;
+}
+
+.ai-heading {
+    text-align: center;
+    font-size: clamp(27px, 4vw, 38px);
+    font-weight: 900;
+    color: #172554;
+    margin-bottom: 10px;
+}
+
+.ai-description {
+    max-width: 700px;
+    margin: 0 auto 25px;
+    text-align: center;
+    color: var(--text-light);
+}
+
+.ai-status,
+#aiStatus {
+    display: block;
+    width: fit-content;
+    max-width: 95%;
+    margin: 0 auto 15px;
+    padding: 7px 14px;
+    border-radius: 30px;
+    background: #ecfdf5;
+    color: #166534;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.ai-chat-box,
+#aiChatBox {
+    width: min(850px, 100%);
+    height: 430px;
+    margin: auto;
+    padding: 18px;
+    overflow-y: auto;
+    background: #f8faff;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    scroll-behavior: smooth;
+}
+
+.ai-message {
+    max-width: 85%;
+    padding: 13px 16px;
+    border-radius: 15px;
+    font-size: 14px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+}
+
+.ai-user {
+    align-self: flex-end;
+    background: #2563eb;
+    color: #ffffff;
+    border-bottom-right-radius: 4px;
+}
+
+.ai-bot {
+    align-self: flex-start;
+    background: #ffffff;
+    color: #172033;
+    border: 1px solid #e2e8f0;
+    border-bottom-left-radius: 4px;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+}
+
+.ai-message img {
+    display: block;
+    max-width: 220px;
+    max-height: 220px;
+    object-fit: contain;
+    border-radius: 10px;
+    margin-top: 10px;
+}
+
+.ai-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 9px;
+}
+
+.ai-actions button {
+    padding: 6px 11px;
+    border: 1px solid var(--border);
+    background: #ffffff;
+    color: #334155;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.ai-actions button:hover {
+    background: #eff6ff;
+    color: var(--primary);
+}
+
+.ai-composer {
+    width: min(850px, 100%);
+    margin: 15px auto 0;
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+}
+
+.ai-composer textarea,
+#aiMessage {
+    flex: 1;
+    min-height: 52px;
+    max-height: 150px;
+    resize: vertical;
+    padding: 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #172033;
+    outline: none;
+}
+
+.ai-composer textarea:focus,
+#aiMessage:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.ai-send,
+#aiSendButton {
+    min-height: 50px;
+    padding: 0 20px;
+    background: var(--gradient);
+    color: #ffffff;
+    border: none;
+    border-radius: 11px;
+    font-weight: 800;
+}
+
+.ai-tools {
+    width: min(850px, 100%);
+    margin: 12px auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+.ai-tools button,
+.ai-tools label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 13px;
+    border-radius: 9px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #dbeafe;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.ai-tools button:hover,
+.ai-tools label:hover {
+    background: #dbeafe;
+}
+
+.ai-preview,
+#aiPreview {
+    width: min(850px, 100%);
+    margin: 10px auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.ai-preview img {
+    width: 75px;
+    height: 75px;
+    object-fit: cover;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+}
+
+.ai-note {
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-light);
+    margin-top: 12px;
+}
+
+.ai-loading {
+    color: var(--primary);
+    font-weight: 700;
+    padding: 10px;
+}
+
+
+/* =========================================
+   8. TOOLS SECTION
+========================================= */
+
+#tools {
+    padding: 75px 15px;
+    background: var(--background);
+}
+
+#toolSearch,
+.tool-search,
+#toolSearchInput {
+    display: block;
+    width: min(600px, 100%);
+    margin: 0 auto 30px;
+    padding: 14px 17px;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    background: #ffffff;
+    color: var(--text);
+    outline: none;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+}
+
+#toolSearch:focus,
+.tool-search:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.tools-grid,
+#toolsGrid,
+.tools {
+    width: min(1150px, 100%);
+    margin: auto;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.tool-card {
+    min-width: 0;
+    padding: 23px 17px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    box-shadow: var(--shadow);
+    text-align: center;
+    transition: var(--transition);
+}
+
+.tool-card:hover {
+    transform: translateY(-5px);
+    border-color: #93c5fd;
+    box-shadow: var(--shadow-hover);
+}
+
+.tool-card h3 {
+    font-size: 17px;
+    color: #172554;
+    margin: 10px 0 7px;
+}
+
+.tool-card p {
+    font-size: 13px;
+    color: var(--text-light);
+    margin-bottom: 15px;
+}
+
+.tool-card button {
+    width: 100%;
+    padding: 10px 12px;
+    border: none;
+    border-radius: 9px;
+    background: var(--gradient);
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 13px;
+    transition: var(--transition);
+}
+
+.tool-card button:hover {
+    filter: brightness(1.08);
+    transform: translateY(-2px);
+}
+
+.tool-icon {
+    font-size: 35px;
+    display: block;
+    margin-bottom: 8px;
+}
+
+#noToolsMessage {
+    display: none;
+    text-align: center;
+    color: var(--text-light);
+    padding: 20px;
+}
+
+
+/* =========================================
+   9. TOOL WORKSPACE
+========================================= */
+
+#workspace,
+#toolWorkspace,
+.tool-workspace {
+    width: min(1000px, 94%);
+    margin: 35px auto;
+    padding: 25px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+
+#workspace h2,
+#toolWorkspace h2,
+.tool-workspace h2 {
+    margin-bottom: 15px;
+    color: #172554;
+}
+
+#workspace input,
+#workspace textarea,
+#workspace select,
+#toolWorkspace input,
+#toolWorkspace textarea,
+#toolWorkspace select {
+    max-width: 100%;
+    padding: 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    background: #ffffff;
+    color: var(--text);
+}
+
+#workspace button,
+#toolWorkspace button {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 9px;
+    background: var(--primary);
+    color: #ffffff;
+    font-weight: 700;
+}
+
+
+/* =========================================
+   10. VIDEO SECTION
+========================================= */
+
+#video {
+    padding: 75px 15px;
+    background: #ffffff;
+}
+
+.video-section,
+.video-container {
+    width: min(1000px, 95%);
+    margin: auto;
+}
+
+.video-section video,
+.video-container video {
+    width: 100%;
+    max-height: 480px;
+    background: #0f172a;
+    border-radius: 14px;
+}
+
+.video-section button,
+.video-container button {
+    margin: 8px 5px;
+}
+
+.video-section input,
+.video-section select,
+.video-container input,
+.video-container select {
+    max-width: 100%;
+    padding: 11px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+}
+
+
+/* =========================================
+   11. PREMIUM SECTION
+========================================= */
+
+#premium {
+    padding: 75px 15px;
+    background: var(--gradient-soft);
+}
+
+.premium-card {
+    width: min(750px, 95%);
+    margin: auto;
+    padding: 35px 25px;
+    text-align: center;
+    border: 1px solid #c4b5fd;
+}
+
+.premium-card h2 {
+    color: #4c1d95;
+    font-size: 28px;
+    margin-bottom: 12px;
+}
+
+.premium-card p {
+    color: var(--text-light);
+    margin-bottom: 18px;
+}
+
+.premium-card button {
+    background: var(--gradient);
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 22px;
+    font-weight: 800;
+}
+
+
+/* =========================================
+   12. OFFERS SECTION
+========================================= */
+
+#offers {
+    padding: 70px 15px;
+    background: #ffffff;
+}
+
+.offers-container {
+    width: min(1100px, 95%);
+    margin: auto;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.offer-card {
+    padding: 25px;
+    text-align: center;
+}
+
+.offer-card h3 {
+    color: #1e3a8a;
+    margin-bottom: 10px;
+}
+
+.offer-card p {
+    color: var(--text-light);
+    font-size: 14px;
+}
+
+
+/* =========================================
+   13. ADVERTISEMENT
+========================================= */
+
+#advertising,
+.advertisement-section {
+    padding: 50px 15px;
+    background: var(--background);
+}
+
+.advertisement-box {
+    width: min(1000px, 95%);
+    min-height: 120px;
+    margin: auto;
+    padding: 25px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    background: #ffffff;
+    border: 1px dashed #94a3b8;
+    border-radius: 13px;
+    color: var(--text-light);
+}
+
+
+/* =========================================
+   14. ABOUT SECTION
+========================================= */
+
+#about {
+    padding: 75px 15px;
+    background: #ffffff;
+}
+
+.about-content {
+    width: min(850px, 95%);
+    margin: auto;
+    text-align: center;
+}
+
+.about-content h2 {
+    font-size: 30px;
+    color: #172554;
+    margin-bottom: 15px;
+}
+
+.about-content p {
+    color: #64748b;
+    margin-bottom: 12px;
+}
+
+
+/* =========================================
+   15. CONTACT SECTION
+========================================= */
+
+#contact {
+    padding: 75px 15px;
+    background: var(--background);
+}
+
+.contact-content {
+    width: min(750px, 95%);
+    margin: auto;
+    text-align: center;
+}
+
+.contact-content h2 {
+    margin-bottom: 15px;
+    color: #172554;
+}
+
+.contact-content p {
+    color: var(--text-light);
+    margin-bottom: 15px;
+}
+
+.contact-content input,
+.contact-content textarea {
+    width: 100%;
+    padding: 13px;
+    margin: 7px 0;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #ffffff;
+    color: var(--text);
+}
+
+.contact-content textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+
+/* =========================================
+   16. PRIVACY AND TERMS
+========================================= */
+
+#privacy,
+#terms {
+    padding: 55px 15px;
+    background: #ffffff;
+}
+
+#privacy h2,
+#terms h2 {
+    color: #172554;
+    margin-bottom: 12px;
+}
+
+#privacy p,
+#terms p {
+    color: var(--text-light);
+    margin-bottom: 12px;
+}
+
+
+/* =========================================
+   17. FOOTER
+========================================= */
+
+.site-footer,
+footer {
+    width: 100%;
+    padding: 35px 18px;
+    background: #111827;
+    color: #e2e8f0;
+    text-align: center;
+}
+
+.site-footer p,
+footer p {
+    color: #cbd5e1;
+    font-size: 13px;
+    margin: 6px 0;
+}
+
+.site-footer a,
+footer a {
+    color: #93c5fd;
+    margin: 0 7px;
+    transition: var(--transition);
+}
+
+.site-footer a:hover,
+footer a:hover {
+    color: #ffffff;
+}
+
+
+/* =========================================
+   18. FORMS AND INPUTS
+========================================= */
+
+input,
+textarea,
+select {
+    font-size: 14px;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+    outline: none;
+    border-color: var(--primary);
+}
+
+input[type="file"] {
+    max-width: 100%;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+    accent-color: var(--primary);
+}
+
+
+/* =========================================
+   19. SCROLLBAR
+========================================= */
+
+::-webkit-scrollbar {
+    width: 9px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f5f9;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #94a3b8;
+    border-radius: 20px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #64748b;
+}
+
+
+/* =========================================
+   20. ACCESSIBILITY
+========================================= */
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+    outline: 3px solid rgba(37, 99, 235, 0.45);
+    outline-offset: 3px;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+
+/* =========================================
+   21. TABLET RESPONSIVE
+========================================= */
+
+@media (max-width: 900px) {
+
+    .tools-grid,
+    #toolsGrid,
+    .tools {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .offers-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .main-nav {
+        gap: 13px;
+    }
+
+    .main-nav a {
+        font-size: 13px;
+    }
 
 }
 
 
 /* =========================================
-   PROJECT IDENTITY
+   22. MOBILE RESPONSIVE
 ========================================= */
 
-console.log(
-    "WORLD ONLINE TOOLS | FAHEEM BALOCH"
-);
+@media (max-width: 650px) {
+
+    .header-container {
+        min-height: 65px;
+        flex-wrap: wrap;
+    }
+
+    .site-logo,
+    .logo,
+    .header-logo {
+        font-size: 19px;
+    }
+
+    .main-nav {
+        width: 100%;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 10px 16px;
+        padding: 0 0 13px;
+    }
+
+    .main-nav a {
+        font-size: 12px;
+    }
+
+    .hero-section {
+        padding: 60px 16px;
+    }
+
+    .hero-section p {
+        font-size: 15px;
+    }
+
+    .section-padding {
+        padding: 55px 0;
+    }
+
+    .tools-grid,
+    #toolsGrid,
+    .tools {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .tool-card {
+        padding: 17px 11px;
+    }
+
+    .tool-card h3 {
+        font-size: 15px;
+    }
+
+    .tool-card p {
+        font-size: 12px;
+    }
+
+    .ai-chat-box,
+    #aiChatBox {
+        height: 380px;
+        padding: 12px;
+    }
+
+    .ai-message {
+        max-width: 92%;
+        font-size: 13px;
+    }
+
+    .ai-composer {
+        gap: 7px;
+    }
+
+    .ai-send,
+    #aiSendButton {
+        padding: 0 13px;
+        font-size: 12px;
+    }
+
+    .offers-container {
+        grid-template-columns: 1fr;
+    }
+
+    #workspace,
+    #toolWorkspace,
+    .tool-workspace {
+        padding: 16px;
+    }
+
+}
+
+
+/* =========================================
+   23. SMALL MOBILE
+========================================= */
+
+@media (max-width: 380px) {
+
+    .tools-grid,
+    #toolsGrid,
+    .tools {
+        grid-template-columns: 1fr;
+    }
+
+    .hero-buttons {
+        flex-direction: column;
+    }
+
+    .hero-buttons .btn {
+        width: 100%;
+    }
+
+    .ai-composer {
+        flex-direction: column;
+        alig
