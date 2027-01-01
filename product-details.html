@@ -1,0 +1,370 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10243a">
+  <meta name="description" content="Explore product details on Farwa World.">
+  <title>Product Details — Farwa World</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">  <style>
+    :root {
+      --navy: #10243a;
+      --teal: #176b87;
+      --gold: #e5ad45;
+      --bg: #f5f7fa;
+      --text: #26364a;
+      --muted: #718096;
+      --border: #e5eaf0;
+      --white: #fff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    a { text-decoration: none; color: inherit; }
+    button { font: inherit; cursor: pointer; }
+
+    .topbar {
+      background: var(--navy);
+      color: white;
+      padding: 10px 5%;
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+
+    header {
+      background: white;
+      padding: 17px 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .logo span { color: var(--gold); }
+
+    .back-link {
+      color: var(--teal);
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 1200px;
+      margin: 30px auto;
+    }
+
+    .breadcrumb {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    .breadcrumb a { color: var(--teal); }
+
+    .product-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 25px;
+      align-items: start;
+    }
+
+    .gallery, .details, .seller, .description {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .gallery { padding: 20px; }
+
+    .main-image {
+      height: 390px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #edf2f5;
+      border-radius: 9px;
+      font-size: 110px;
+    }
+
+    .details { padding: 25px; }
+
+    .tag {
+      display: inline-block;
+      background: #eaf3f6;
+      color: var(--teal);
+      padding: 7px 11px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    h1 {
+      color: var(--navy);
+      font-size: 29px;
+      line-height: 1.3;
+      margin: 17px 0 12px;
+    }
+
+    .price {
+      color: var(--teal);
+      font-size: 27px;
+      font-weight: 800;
+      margin: 20px 0;
+    }
+
+    .status {
+      color: #26834c;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 20px 0;
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      padding: 9px 0;
+      font-size: 14px;
+    }
+
+    .detail-row span:first-child { color: var(--muted); }
+
+    .quantity {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 18px 0;
+    }
+
+    .quantity input {
+      width: 75px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .primary-button, .secondary-button {
+      padding: 13px 18px;
+      border-radius: 7px;
+      font-weight: bold;
+      border: 0;
+    }
+
+    .primary-button {
+      background: var(--gold);
+      color: var(--navy);
+    }
+
+    .secondary-button {
+      background: var(--navy);
+      color: white;
+    }
+
+    .seller, .description {
+      padding: 23px;
+      margin-top: 22px;
+    }
+
+    .seller h2, .description h2 {
+      color: var(--navy);
+      margin-top: 0;
+      font-size: 20px;
+    }
+
+    .seller p, .description p {
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    .notice {
+      background: #fff8e9;
+      border: 1px solid #f2dfb8;
+      border-radius: 9px;
+      padding: 15px;
+      color: #72551d;
+      font-size: 13px;
+      line-height: 1.6;
+      margin-top: 18px;
+    }
+
+    footer {
+      background: var(--navy);
+      color: white;
+      text-align: center;
+      padding: 25px;
+      margin-top: 45px;
+      font-size: 13px;
+    }
+
+    @media (max-width: 750px) {
+      .product-layout { grid-template-columns: 1fr; }
+      .main-image { height: 280px; }
+      .container { width: 93%; }
+      h1 { font-size: 24px; }
+    }
+
+    @media (max-width: 450px) {
+      header { padding: 14px 4%; }
+      .logo { font-size: 22px; }
+      .main-image { height: 230px; }
+      .details { padding: 18px; }
+      .buttons button { width: 100%; }
+    }
+  </style></head><body>  <div class="topbar">
+    <span>Welcome to Farwa World</span>
+    <span>Discover • Connect • Shop</span>
+  </div>  <header>
+    <a href="index.html" class="logo">Farwa<span>World</span></a>
+    <a href="marketplace.html" class="back-link">← Back to Marketplace</a>
+  </header>  <main class="container"><div class="breadcrumb">
+  <a href="index.html">Home</a> /
+  <a href="marketplace.html">Marketplace</a> /
+  Product Details
+</div>
+
+<section class="product-layout">
+
+  <div class="gallery">
+    <div class="main-image" id="productImage">📱</div>
+  </div>
+
+  <div class="details">
+
+    <span class="tag" id="productCategory">Electronics</span>
+
+    <h1 id="productName">Mobile Phone</h1>
+
+    <p class="status">● Product information preview</p>
+
+    <div class="price" id="productPrice">Price not provided</div>
+
+    <div class="divider"></div>
+
+    <div class="detail-row">
+      <span>Category</span>
+      <strong id="categoryValue">Electronics</strong>
+    </div>
+
+    <div class="detail-row">
+      <span>Availability</span>
+      <strong>To be confirmed by seller</strong>
+    </div>
+
+    <div class="detail-row">
+      <span>Seller</span>
+      <strong id="sellerName">Seller information pending</strong>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="quantity">
+      <label for="quantity">Quantity:</label>
+      <input type="number" id="quantity" min="1" value="1">
+    </div>
+
+    <div class="buttons">
+      <button class="primary-button" id="contactButton">
+        Contact Seller
+      </button>
+
+      <button class="secondary-button" id="backButton">
+        Continue Shopping
+      </button>
+    </div>
+
+    <div class="notice">
+      This is a product detail preview. Live ordering, seller verification
+      and payment services will be connected after the required systems
+      are developed and tested.
+    </div>
+
+  </div>
+
+</section>
+
+<section class="seller">
+  <h2>Seller Information</h2>
+  <p id="sellerDescription">
+    Seller details will appear here when a verified seller profile
+    is connected to this product.
+  </p>
+</section>
+
+<section class="description">
+  <h2>Product Description</h2>
+  <p id="productDescription">
+    Detailed product specifications, condition, features, delivery
+    information and seller-provided terms will appear here.
+  </p>
+</section>
+
+  </main>  <footer>
+    © 2027 Farwa World. All Rights Reserved.
+  </footer>  <script>
+    const params = new URLSearchParams(window.location.search);
+
+    const name = params.get("name");
+    const category = params.get("category");
+    const image = params.get("image");
+    const price = params.get("price");
+    const seller = params.get("seller");
+
+    if (name) {
+      document.getElementById("productName").textContent = name;
+      document.title = name + " — Farwa World";
+    }
+
+    if (category) {
+      document.getElementById("productCategory").textContent = category;
+      document.getElementById("categoryValue").textContent = category;
+    }
+
+    if (image) {
+      document.getElementById("productImage").textContent = image;
+    }
+
+    if (price) {
+      document.getElementById("productPrice").textContent = price;
+    }
+
+    if (seller) {
+      document.getElementById("sellerName").textContent = seller;
+      document.getElementById("sellerDescription").textContent =
+        "Seller: " + seller + ". Further seller information will appear here.";
+    }
+
+    document.getElementById("backButton").addEventListener("click", () => {
+      window.location.href = "marketplace.html";
+    });
+
+    document.getElementById("contactButton").addEventListener("click", () => {
+      alert("Seller contact will be available when seller accounts are connected.");
+    });
+  </script></body>
+</html>
