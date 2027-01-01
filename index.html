@@ -1,636 +1,649 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>World Online Tools</title>
+  <title>Farwa World — One World, Every Need</title>
+  <meta name="description" content="Discover products, businesses, services and opportunities around the world with Farwa World.">
+  <meta name="theme-color" content="#10243a">
 
-    <meta name="description" content="World Online Tools - Your digital platform for image editing, text, code, PDF and video tools.">
-    <meta name="author" content="Faheem Baloch">
-    <meta name="theme-color" content="#2563eb">
-    <meta name="robots" content="index, follow">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
 
-    <meta property="og:title" content="World Online Tools">
-    <meta property="og:description" content="Explore useful online tools for your everyday digital work.">
-    <meta property="og:type" content="website">
+  <style>
+    :root {
+      --navy: #10243a;
+      --teal: #176b87;
+      --gold: #e5ad45;
+      --light: #f5f7fa;
+      --text: #253449;
+      --muted: #718096;
+      --white: #fff;
+      --border: #e5eaf0;
+    }
 
-    <link rel="stylesheet" href="./style.css">
+    * { box-sizing: border-box; }
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: var(--light);
+      color: var(--text);
+    }
 
-    <script src="./video-tools.js" defer></script>
-    <script type="module" src="./script.js"></script>
+    a { text-decoration: none; color: inherit; }
+
+    button, input { font: inherit; }
+
+    .top-strip {
+      background: var(--navy);
+      color: white;
+      padding: 9px 5%;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+    }
+
+    .header {
+      background: white;
+      padding: 17px 5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      font-size: 27px;
+      font-weight: 800;
+      color: var(--navy);
+      white-space: nowrap;
+    }
+
+    .logo span { color: var(--gold); }
+
+    .search-box {
+      display: flex;
+      flex: 1;
+      max-width: 650px;
+      border: 2px solid var(--teal);
+      border-radius: 9px;
+      overflow: hidden;
+      min-width: 230px;
+    }
+
+    .search-box input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      outline: none;
+      padding: 14px;
+    }
+
+    .search-box button {
+      border: 0;
+      background: var(--teal);
+      color: white;
+      padding: 0 25px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .action-btn {
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 7px;
+      background: white;
+      cursor: pointer;
+      color: var(--navy);
+    }
+
+    .primary-btn {
+      background: var(--gold);
+      color: var(--navy);
+      border: 0;
+      padding: 12px 18px;
+      border-radius: 7px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .nav {
+      background: white;
+      display: flex;
+      gap: 25px;
+      padding: 14px 5%;
+      overflow-x: auto;
+      white-space: nowrap;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .nav a:hover { color: var(--teal); }
+
+    .hero {
+      margin: 22px auto;
+      width: 90%;
+      min-height: 330px;
+      border-radius: 16px;
+      padding: 45px;
+      display: flex;
+      align-items: center;
+      background: linear-gradient(115deg, #10243a, #176b87);
+      color: white;
+      overflow: hidden;
+    }
+
+    .hero-content { max-width: 650px; }
+
+    .hero h1 {
+      font-size: clamp(30px, 5vw, 48px);
+      line-height: 1.15;
+      margin: 0 0 17px;
+    }
+
+    .hero p {
+      color: #e1edf3;
+      font-size: 17px;
+      line-height: 1.7;
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 25px;
+    }
+
+    .hero-secondary {
+      border: 1px solid white;
+      color: white;
+      padding: 12px 18px;
+      border-radius: 7px;
+    }
+
+    .section {
+      width: 90%;
+      margin: 35px auto;
+    }
+
+    .section-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .section-heading h2 {
+      color: var(--navy);
+      margin: 0;
+      font-size: 25px;
+    }
+
+    .section-heading a {
+      color: var(--teal);
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 14px;
+    }
+
+    .category-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 22px 10px;
+      text-align: center;
+      transition: .2s;
+    }
+
+    .category-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--gold);
+      box-shadow: 0 7px 20px #10243a12;
+    }
+
+    .category-icon {
+      font-size: 32px;
+      display: block;
+      margin-bottom: 12px;
+    }
+
+    .category-card strong {
+      font-size: 14px;
+      color: var(--navy);
+    }
+
+    .feature-banner {
+      background: white;
+      border-radius: 13px;
+      padding: 28px;
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .feature-banner h3 {
+      color: var(--navy);
+      font-size: 22px;
+      margin: 0 0 8px;
+    }
+
+    .feature-banner p {
+      color: var(--muted);
+      margin: 0;
+      line-height: 1.6;
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 15px;
+    }
+
+    .product-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      overflow: hidden;
+      transition: .2s;
+    }
+
+    .product-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 22px #10243a12;
+    }
+
+    .product-image {
+      height: 155px;
+      background: #eaf0f4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 55px;
+    }
+
+    .product-info { padding: 14px; }
+
+    .product-info h3 {
+      font-size: 14px;
+      margin: 0 0 10px;
+      color: var(--text);
+    }
+
+    .product-price {
+      color: var(--teal);
+      font-weight: bold;
+      font-size: 17px;
+    }
+
+    .product-label {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 8px;
+    }
+
+    .business-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+    }
+
+    .business-card {
+      background: white;
+      padding: 23px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+    }
+
+    .business-card h3 {
+      color: var(--navy);
+      margin-top: 0;
+    }
+
+    .business-card p {
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .business-card a {
+      color: var(--teal);
+      font-weight: bold;
+    }
+
+    .footer {
+      margin-top: 55px;
+      background: var(--navy);
+      color: white;
+      padding: 40px 5% 20px;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 25px;
+    }
+
+    .footer h3 { color: var(--gold); }
+
+    .footer a {
+      display: block;
+      margin: 12px 0;
+      color: #d6e0e8;
+      font-size: 14px;
+    }
+
+    .footer-bottom {
+      border-top: 1px solid #ffffff25;
+      margin-top: 30px;
+      padding-top: 20px;
+      text-align: center;
+      color: #cbd5df;
+      font-size: 13px;
+    }
+
+    @media (max-width: 900px) {
+      .category-grid { grid-template-columns: repeat(3, 1fr); }
+      .product-grid { grid-template-columns: repeat(3, 1fr); }
+      .business-grid { grid-template-columns: repeat(2, 1fr); }
+      .footer-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 600px) {
+      .top-strip { font-size: 11px; }
+      .header { padding: 14px 4%; }
+      .logo { font-size: 23px; }
+      .header-actions { width: 100%; }
+      .search-box { order: 3; width: 100%; max-width: none; }
+      .search-box button { padding: 0 15px; }
+      .nav { padding: 12px 4%; gap: 18px; }
+      .hero { width: 92%; padding: 30px 22px; min-height: 290px; }
+      .hero p { font-size: 15px; }
+      .section { width: 92%; }
+      .section-heading h2 { font-size: 20px; }
+      .category-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .product-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .product-image { height: 125px; }
+      .business-grid { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
 </head>
 
 <body>
 
-    <!-- HEADER -->
-    <header class="site-header">
-        <div class="header-container">
+  <div class="top-strip">
+    <span>Welcome to Farwa World</span>
+    <span>One World • Every Need</span>
+  </div>
 
-            <a href="#home" class="logo" aria-label="World Online Tools Home">
-                World Online Tools
-            </a>
+  <header class="header">
+    <a class="logo" href="index.html">Farwa<span>World</span></a>
 
-            <nav class="main-nav" aria-label="Main navigation">
-                <a href="#home">Home</a>
-                <a href="#tools">Tools</a>
-                <a href="#video-tools">Video</a>
-                <a href="#premium">Premium</a>
-                <a href="#about">About</a>
-                <a href="#contact">Contact</a>
-            </nav>
+    <form class="search-box" id="searchForm">
+      <input
+        type="search"
+        id="globalSearch"
+        placeholder="Search products, services and businesses..."
+        aria-label="Search Farwa World"
+      >
+      <button type="submit">Search</button>
+    </form>
 
+    <div class="header-actions">
+      <button class="action-btn" id="languageButton" type="button">Language</button>
+      <button class="primary-btn" id="loginButton" type="button">Sign In</button>
+    </div>
+  </header>
+
+  <nav class="nav">
+    <a href="index.html">Home</a>
+    <a href="marketplace.html">Marketplace</a>
+    <a href="#categories">Categories</a>
+    <a href="#businesses">Businesses</a>
+    <a href="#services">Services</a>
+    <a href="#about">About Us</a>
+  </nav>
+
+  <main>
+
+    <section class="hero">
+      <div class="hero-content">
+        <h1>Everything the World Needs, All in One Place.</h1>
+        <p>
+          Discover products, connect with businesses, find services
+          and explore opportunities from one global platform.
+        </p>
+
+        <div class="hero-buttons">
+          <a class="primary-btn" href="marketplace.html">Explore Marketplace</a>
+          <a class="hero-secondary" href="#businesses">Explore Businesses</a>
         </div>
-    </header>
-
-
-    <main>
-
-        <!-- HERO -->
-        <section id="home" class="hero-section section-padding">
-            <div class="section-container">
-
-                <div class="hero-content">
-
-                    <p class="hero-tagline">
-                        ✨ THE FUTURE OF DIGITAL TOOLS
-                    </p>
-
-                    <h1>
-                        Welcome to World Online Tools
-                    </h1>
-
-                    <p>
-                        One powerful platform for image editing,
-                        text, coding, PDF and video tools.
-                        Everything you need in one digital world.
-                    </p>
-
-                    <div class="hero-buttons">
-
-                        <a href="#tools" class="btn btn-primary">
-                            🚀 Explore Tools
-                        </a>
-
-                    </div>
-
-                </div>
-
-            </div>
-        </section>
-
-
-        <!-- ONLINE TOOLS -->
-        <section id="tools" class="section-padding">
-            <div class="section-container">
-
-                <div class="section-title">
-
-                    <h2>⚡ Online Tools</h2>
-
-                    <p>
-                        Discover useful tools for your everyday digital work.
-                    </p>
-
-                </div>
-
-
-                <!-- TOOL SEARCH -->
-                <input
-                    type="search"
-                    id="toolSearch"
-                    placeholder="🔍 Search online tools..."
-                    aria-label="Search online tools"
-                >
-
-
-                <!-- TOOLS GRID -->
-                <div id="toolsGrid" class="tools-grid">
-
-
-                    <div class="tool-card">
-                        <h3>🖼 Clear Photo</h3>
-                        <p>Work with your selected image.</p>
-                        <button type="button" data-action="clearPhoto">
-                            Open Tool →
-                        </button>
-                    </div>
-
-
-                    <div class="tool-card">
-                        <h3>📦 Compress Image</h3>
-                        <p>Reduce image file size.</p>
-                        <button type="button" data-action="compressImage">
-                            Open Tool →
-                        </button>
-                    </div>
-
-
-                    <div class="tool-card">
-                        <h3>✨ Enhance Image</h3>
-                        <p>Improve image appearance.</p>
-                        <button type="button" data-action="enhanceImage">
-                            Open Tool →
-                        </button>
-                    </div>
-
-
-                    <div class="tool-card">
-                        <h3>📄 PDF Convert</h3>
-                        <p>Convert supported PDF files.</p>
-                        <button type="button" data-action="pdfConvert">
-                            Open Tool →
-                        </button>
-                    </div>
-
-
-                    <div class="tool-card">
-                        <h3>🌄 Remove Background</h3>
-                        <p>Work with image backgrounds.</p>
-                        <button type="button" data-action="removeBackground">
-                            Open Tool →
-                        </button>
-                    </div>
-
-
-                    <div class="tool-card">
-                        <h3>📐 Resize Image</h3>
-                        <p>Change image dimensions.</p>
-                        <button type="button" data-action="resizeImage">
-                            Open Tool →
-                        </button>
-                    </div>
-
-
-                    <div class="tool-card">
-                        <h3>📝 Word Counter</h3>
-                        <p>Count words and characters in your text.</p>
-                        <button type="button" data-action="wordCounter">
-                            Open Tool →
-                        </button>
-                    </div>
-
-
-                    <div class="tool-card">
-                        <h3>🌐 Language Converter</h3>
-                        <p>Work with different languages and translations.</p>
-                        <button type="button" data-action="languageConverter">
-                            Open Tool →
-                        </button>
-                    </div>
-
-
-                    <div class="tool-card">
-                        <h3>🔳 QR Code Generator</h3>
-                        <p>Create QR codes from text or links.</p>
-                        <button type="button" data-action="qrGenerator">
-                            Open Tool →
-                        </button>
-                    </div>
-
-
-                    <div class="tool-card">
-                        <h3>💱 Currency Converter</h3>
-                        <p>Convert between different currencies.</p>
-                        <button type="button" data-action="currencyConverter">
-                            Open Tool →
-                        </button>
-                    </div>
-
-
-                    <div class="tool-card">
-                        <h3>🎬 Video Editor</h3>
-                        <p>Use available tools to work with videos.</p>
-                        <button type="button" data-action="videoEditor">
-                            Open Tool →
-                        </button>
-                    </div>
-
-
-                    <div class="tool-card">
-                        <h3>🔄 Video Converter</h3>
-                        <p>Convert supported video formats.</p>
-                        <button type="button" data-action="videoConverter">
-                            Open Tool →
-                        </button>
-                    </div>
-
-
-                    <div class="tool-card">
-                        <h3>💻 Code Formatter</h3>
-                        <p>Format and organize your code.</p>
-                        <button type="button" data-action="formatCode">
-                            Open Tool →
-                        </button>
-                    </div>
-
-
-                    <div class="tool-card">
-                        <h3>🔍 SEO Meta Generator</h3>
-                        <p>Create SEO title and description tags.</p>
-                        <button type="button" data-action="seoMeta">
-                            Open Tool →
-                        </button>
-                    </div>
-
-
-                </div>
-
-
-                <p id="noToolsMessage">
-                    No tools found. Try another search.
-                </p>
-
-            </div>
-        </section>
-
-
-        <!-- WORKSPACE -->
-        <section
-            id="workspace"
-            class="section-padding workspace-section"
-        >
-
-            <div class="section-container">
-
-                <div class="section-title">
-
-                    <h2>🛠 Tool Workspace</h2>
-
-                    <p>
-                        Your selected tool will appear here.
-                    </p>
-
-                </div>
-
-
-                <div id="toolWorkspace" class="tool-workspace">
-
-                    <p>
-                        Select any tool above to get started.
-                    </p>
-
-                </div>
-
-            </div>
-
-        </section>
-
-
-        <!-- VIDEO TOOLS -->
-        <section id="video-tools" class="section-padding">
-
-            <div class="section-container">
-
-                <div class="section-title">
-
-                    <h2>🎬 Video Tools</h2>
-
-                    <p>
-                        Explore video editing and conversion features.
-                    </p>
-
-                </div>
-
-
-                <div
-                    class="video-container"
-                    id="videoToolsContainer"
-                >
-
-                    <p>
-                        Select a video tool from the Online Tools section.
-                    </p>
-
-                </div>
-
-            </div>
-
-        </section>
-
-
-        <!-- PREMIUM -->
-        <section id="premium" class="section-padding">
-
-            <div class="section-container">
-
-                <div class="section-title">
-
-                    <h2>💎 World Online Tools Premium</h2>
-
-                    <p>
-                        Discover more possibilities with premium features.
-                    </p>
-
-                </div>
-
-
-                <div class="premium-card">
-
-                    <h2>Premium Experience</h2>
-
-                    <p>
-                        Get access to planned advanced features,
-                        improved tools and additional capabilities.
-                    </p>
-
-                    <p>
-                        Premium availability and pricing will be announced
-                        when the service is ready.
-                    </p>
-
-                </div>
-
-            </div>
-
-        </section>
-
-
-        <!-- OFFERS -->
-        <section id="offers" class="section-padding">
-
-            <div class="section-container">
-
-                <div class="section-title">
-
-                    <h2>🎁 Special Offers</h2>
-
-                    <p>
-                        Updates and offers from World Online Tools.
-                    </p>
-
-                </div>
-
-
-                <div class="offers-container">
-
-                    <div class="offer-card">
-
-                        <h3>Coming Soon</h3>
-
-                        <p>
-                            Stay connected for upcoming features,
-                            announcements and special offers.
-                        </p>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </section>
-
-
-        <!-- ADVERTISEMENT -->
-        <section id="advertisement" class="section-padding">
-
-            <div class="section-container">
-
-                <div class="advertisement-box">
-
-                    <div>
-
-                        <h2>Advertisement</h2>
-
-                        <p>
-                            Advertisement space for future partners
-                            and promotions.
-                        </p>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </section>
-
-
-        <!-- ABOUT -->
-        <section id="about" class="section-padding">
-
-            <div class="section-container">
-
-                <div class="section-title">
-
-                    <h2>🌍 About World Online Tools</h2>
-
-                </div>
-
-
-                <div class="about-content">
-
-                    <p>
-                        World Online Tools is a digital platform designed
-                        to bring useful online tools together in one place.
-                    </p>
-
-
-                    <p>
-                        Our goal is to make everyday digital tasks easier
-                        through simple, accessible and useful online tools.
-                    </p>
-
-
-                    <p>
-                        The platform includes image tools, text tools,
-                        code utilities, PDF features and video tools.
-                    </p>
-
-
-                    <p>
-                        Created by Faheem Baloch.
-                    </p>
-
-                </div>
-
-            </div>
-
-        </section>
-
-
-        <!-- CONTACT -->
-        <section id="contact" class="section-padding">
-
-            <div class="section-container">
-
-                <div class="section-title">
-
-                    <h2>📩 Contact</h2>
-
-                    <p>
-                        Connect with World Online Tools.
-                    </p>
-
-                </div>
-
-
-                <div class="contact-content">
-
-                    <h3>World Online Tools</h3>
-
-                    <p>
-                        For questions, suggestions and support,
-                        stay connected with our platform.
-                    </p>
-
-
-                    <p>
-                        Founder: Faheem Baloch
-                    </p>
-
-                </div>
-
-            </div>
-
-        </section>
-
-    </main>
-
-
-    <!-- FOOTER -->
-    <footer class="site-footer">
-
-        <div class="section-container">
-
-            <h3>World Online Tools</h3>
-
-            <p>
-                Your Digital World, One Platform.
-            </p>
-
-            <p>
-                © 2026 World Online Tools.
-                All rights reserved.
-            </p>
-
-            <p>
-                Created by Faheem Baloch.
-            </p>
-
-        </div>
-
-    </footer>
-
-
-    <!--
-      FAHEEM AI INTERFACE TEMPORARILY HIDDEN.
-      Kept in the document to avoid breaking existing
-      script.js references. It is not visible on the website.
-    -->
-    <section id="faheem-ai" class="ai-section" hidden>
-
-        <div class="section-container">
-
-            <div class="section-title">
-                <h2 class="ai-heading">Faheem AI</h2>
-                <p>Your multilingual AI assistant.</p>
-            </div>
-
-            <div class="ai-chat-container">
-
-                <div class="ai-chat-header">
-                    <div>
-                        <h2>Faheem AI Assistant</h2>
-                        <span id="aiStatus" role="status">Ready to chat</span>
-                    </div>
-
-                    <button
-                        type="button"
-                        id="clearChatButton"
-                        aria-label="Clear chat history"
-                    >
-                        🗑 Clear Chat
-                    </button>
-                </div>
-
-                <div
-                    id="aiChatBox"
-                    class="ai-chat-box"
-                    role="log"
-                    aria-live="polite"
-                    aria-label="Chat messages"
-                >
-                    <div class="ai-message ai-bot">
-                        السلام علیکم! Welcome to Faheem AI.
-                        <br>
-                        How can I help you today?
-                    </div>
-                </div>
-
-                <div
-                    id="aiPreview"
-                    class="ai-preview"
-                    aria-live="polite"
-                ></div>
-
-                <form
-                    id="aiForm"
-                    class="ai-composer"
-                    novalidate
-                >
-                    <textarea
-                        id="aiMessage"
-                        placeholder="Write your message..."
-                        rows="1"
-                        aria-label="Write your message"
-                    ></textarea>
-
-                    <button
-                        type="submit"
-                        id="aiSendButton"
-                        aria-label="Send message"
-                    >
-                        Send ➤
-                    </button>
-                </form>
-
-                <div class="ai-tools">
-
-                    <label for="aiFileInput">📎 Attach File</label>
-                    <input
-                        type="file"
-                        id="aiFileInput"
-                        accept=".txt,.pdf,.doc,.docx,.json,.csv,.jpg,.jpeg,.png"
-                        hidden
-                    >
-
-                    <label for="aiGalleryInput">🖼 Gallery</label>
-                    <input
-                        type="file"
-                        id="aiGalleryInput"
-                        accept="image/*"
-                        hidden
-                    >
-
-                    <label for="aiCameraInput">📷 Camera</label>
-                    <input
-                        type="file"
-                        id="aiCameraInput"
-                        accept="image/*"
-                        capture="environment"
-                        hidden
-                    >
-
-                    <button
-                        type="button"
-                        id="aiVoiceButton"
-                        aria-label="Voice input"
-                    >
-                        🎤 Voice
-                    </button>
-
-                </div>
-
-            </div>
-
-        </div>
-
+      </div>
     </section>
 
+    <section class="section" id="categories">
+      <div class="section-heading">
+        <h2>Explore Categories</h2>
+        <a href="marketplace.html">View All →</a>
+      </div>
+
+      <div class="category-grid">
+        <a class="category-card" href="marketplace.html">
+          <span class="category-icon">🛍️</span><strong>Marketplace</strong>
+        </a>
+        <a class="category-card" href="#services">
+          <span class="category-icon">🛠️</span><strong>Services</strong>
+        </a>
+        <a class="category-card" href="#businesses">
+          <span class="category-icon">🏢</span><strong>Business Directory</strong>
+        </a>
+        <a class="category-card" href="#education">
+          <span class="category-icon">🎓</span><strong>Education</strong>
+        </a>
+        <a class="category-card" href="#jobs">
+          <span class="category-icon">💼</span><strong>Jobs</strong>
+        </a>
+        <a class="category-card" href="#rentals">
+          <span class="category-icon">🏠</span><strong>Rentals</strong>
+        </a>
+        <a class="category-card" href="#travel">
+          <span class="category-icon">✈️</span><strong>Travel & Groups</strong>
+        </a>
+        <a class="category-card" href="#delivery">
+          <span class="category-icon">🚚</span><strong>Delivery</strong>
+        </a>
+        <a class="category-card" href="#food">
+          <span class="category-icon">🍽️</span><strong>Food</strong>
+        </a>
+        <a class="category-card" href="#agriculture">
+          <span class="category-icon">🌾</span><strong>Agriculture</strong>
+        </a>
+        <a class="category-card" href="#events">
+          <span class="category-icon">🎉</span><strong>Events</strong>
+        </a>
+        <a class="category-card" href="#digital-store">
+          <span class="category-icon">💻</span><strong>Digital Store</strong>
+        </a>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="feature-banner">
+        <div>
+          <h3>Grow Your Business with Farwa World</h3>
+          <p>Create your business presence and connect with customers.</p>
+        </div>
+        <a class="primary-btn" href="#businesses">Explore Business Options</a>
+      </div>
+    </section>
+
+    <section class="section" id="marketplace">
+      <div class="section-heading">
+        <h2>Discover Products</h2>
+        <a href="marketplace.html">Explore Marketplace →</a>
+      </div>
+
+      <div class="product-grid">
+
+        <article class="product-card">
+          <div class="product-image">📱</div>
+          <div class="product-info">
+            <h3>Mobile Phones</h3>
+            <div class="product-price">Explore Prices</div>
+            <div class="product-label">Electronics</div>
+          </div>
+        </article>
+
+        <article class="product-card">
+          <div class="product-image">💻</div>
+          <div class="product-info">
+            <h3>Computers & Laptops</h3>
+            <div class="product-price">Explore Prices</div>
+            <div class="product-label">Technology</div>
+          </div>
+        </article>
+
+        <article class="product-card">
+          <div class="product-image">👕</div>
+          <div class="product-info">
+            <h3>Clothing & Fashion</h3>
+            <div class="product-price">Explore Prices</div>
+            <div class="product-label">Fashion</div>
+          </div>
+        </article>
+
+        <article class="product-card">
+          <div class="product-image">🪑</div>
+          <div class="product-info">
+            <h3>Home & Furniture</h3>
+            <div class="product-price">Explore Prices</div>
+            <div class="product-label">Home</div>
+          </div>
+        </article>
+
+        <article class="product-card">
+          <div class="product-image">🚗</div>
+          <div class="product-info">
+            <h3>Cars & Vehicles</h3>
+            <div class="product-price">Explore Prices</div>
+            <div class="product-label">Automotive</div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <section class="section" id="businesses">
+      <div class="section-heading">
+        <h2>Business & Opportunities</h2>
+      </div>
+
+      <div class="business-grid">
+
+        <div class="business-card">
+          <h3>🏪 Open Your Online Store</h3>
+          <p>Build your shop, present products and reach more customers.</p>
+          <a href="marketplace.html">Explore Marketplace →</a>
+        </div>
+
+        <div class="business-card" id="services">
+          <h3>🛠️ Find Professional Services</h3>
+          <p>Discover service providers and useful business solutions.</p>
+          <a href="#categories">Explore Services →</a>
+        </div>
+
+        <div class="business-card" id="education">
+          <h3>🎓 Learn & Grow</h3>
+          <p>Explore education, learning resources and training opportunities.</p>
+          <a href="#categories">Explore Education →</a>
+        </div>
+
+        <div class="business-card" id="jobs">
+          <h3>💼 Jobs & Careers</h3>
+          <p>Discover employment opportunities and professional connections.</p>
+          <a href="#categories">Explore Jobs →</a>
+        </div>
+
+        <div class="business-card" id="rentals">
+          <h3>🏠 Rentals & Property</h3>
+          <p>Explore rental opportunities and property listings.</p>
+          <a href="#categories">Explore Rentals →</a>
+        </div>
+
+        <div class="business-card" id="travel">
+          <h3>✈️ Travel & Groups</h3>
+          <p>Discover trips, travel groups and journey opportunities.</p>
+          <a href="#categories">Explore Travel →</a>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer" id="about">
+    <div class="footer-grid">
+
+      <div>
+        <h3>Farwa World</h3>
+        <p>Everything the World Needs, All in One Place.</p>
+      </div>
+
+      <div>
+        <h3>Explore</h3>
+        <a href="marketplace.html">Marketplace</a>
+        <a href="#categories">Categories</a>
+        <a href="#businesses">Businesses</a>
+      </div>
+
+      <div>
+        <h3>Information</h3>
+        <a href="about.html">About Us</a>
+        <a href="contact.html">Contact Us</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms & Conditions</a>
+      </div>
+
+      <div>
+        <h3>Our Platform</h3>
+        <a href="#services">Services</a>
+        <a href="#education">Education</a>
+        <a href="#jobs">Jobs</a>
+        <a href="#travel">Travel</a>
+      </div>
+
+    </div>
+
+    <div class="footer-bottom">
+      © 2027 Farwa World. All Rights Reserved.
+    </div>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="data-loader.js"></script>
+  <script src="search.js"></script>
+  <script src="language-manager.js"></script>
+  <script src="script.js"></script>
+
 </body>
-</html>                 
+</html>
