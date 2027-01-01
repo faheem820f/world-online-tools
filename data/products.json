@@ -1,0 +1,61 @@
+{
+"version": "1.0.0",
+"products": [
+{
+"id": "FW-P-001",
+"name": "Smartphone",
+"category": "Electronics",
+"description": "A sample smartphone product listing.",
+"image": "",
+"price": null,
+"currency": "USD",
+"sellerId": null,
+"sellerName": "Demo Seller",
+"country": "",
+"availability": "demo",
+"status": "demo"
+},
+{
+"id": "FW-P-002",
+"name": "Laptop",
+"category": "Computers",
+"description": "A sample laptop product listing.",
+"image": "",
+"price": null,
+"currency": "USD",
+"sellerId": null,
+"sellerName": "Demo Seller",
+"country": "",
+"availability": "demo",
+"status": "demo"
+},
+{
+"id": "FW-P-003",
+"name": "Men's Clothing",
+"category": "Fashion",
+"description": "A sample clothing product listing.",
+"image": "",
+"price": null,
+"currency": "USD",
+"sellerId": null,
+"sellerName": "Demo Seller",
+"country": "",
+"availability": "demo",
+"status": "demo"
+},
+{
+"id": "FW-P-004",
+"name": "Home Furniture",
+"category": "Home & Living",
+"description": "A sample furniture product listing.",
+"image": "",
+"price": null,
+"currency": "USD",
+"sellerId": null,
+"sellerName": "Demo Seller",
+"country": "",
+"availability": "demo",
+"status": "demo"
+}
+]
+}
