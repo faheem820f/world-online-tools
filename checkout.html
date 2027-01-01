@@ -1,0 +1,840 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10243a">
+<title>Secure Checkout | Farwa World</title><style>
+:root {
+    --navy:#10243a;
+    --teal:#176b87;
+    --gold:#e5ad45;
+    --bg:#f3f6f8;
+    --border:#e1e8ee;
+    --muted:#718096;
+    --green:#176b45;
+    --red:#a52d2d;
+}
+* {box-sizing:border-box}
+
+body {
+    margin:0;
+    background:var(--bg);
+    color:#263747;
+    font-family:Arial,sans-serif;
+}
+
+header {
+    background:var(--navy);
+    color:white;
+    padding:17px 5%;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+}
+
+header h1 {
+    margin:0;
+    font-size:22px;
+}
+
+header a {
+    color:white;
+    text-decoration:none;
+    border:1px solid #ffffff55;
+    padding:9px 13px;
+    border-radius:8px;
+}
+
+main {
+    width:min(1050px,94%);
+    margin:28px auto;
+}
+
+.heading h2 {
+    color:var(--navy);
+    margin-bottom:7px;
+}
+
+.heading p {
+    color:var(--muted);
+    margin-top:0;
+    line-height:1.5;
+}
+
+.layout {
+    display:grid;
+    grid-template-columns:1.3fr .8fr;
+    gap:20px;
+    align-items:start;
+}
+
+.card {
+    background:white;
+    border:1px solid var(--border);
+    border-radius:13px;
+    padding:21px;
+    margin-bottom:17px;
+}
+
+.card h3 {
+    color:var(--navy);
+    margin:0 0 17px;
+}
+
+.form-grid {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:13px;
+}
+
+.field {
+    min-width:0;
+}
+
+.field.full {
+    grid-column:1/-1;
+}
+
+label {
+    display:block;
+    font-size:13px;
+    font-weight:bold;
+    margin-bottom:7px;
+    color:#405366;
+}
+
+input,textarea {
+    width:100%;
+    border:1px solid #cfd9e1;
+    border-radius:8px;
+    padding:12px;
+    font-size:14px;
+    outline:none;
+    font-family:inherit;
+}
+
+input:focus,textarea:focus {
+    border-color:var(--teal);
+    box-shadow:0 0 0 2px #176b8718;
+}
+
+textarea {
+    resize:vertical;
+    min-height:85px;
+}
+
+.product {
+    display:flex;
+    gap:13px;
+    padding:12px 0;
+    border-bottom:1px solid var(--border);
+    align-items:center;
+}
+
+.product:last-child {
+    border-bottom:0;
+}
+
+.product img {
+    width:66px;
+    height:66px;
+    object-fit:cover;
+    border-radius:8px;
+    background:#edf1f4;
+}
+
+.product-info {
+    min-width:0;
+    flex:1;
+}
+
+.product-info strong {
+    display:block;
+    color:var(--navy);
+    overflow-wrap:anywhere;
+    margin-bottom:5px;
+}
+
+.product-info small {
+    color:var(--muted);
+    line-height:1.5;
+}
+
+.price {
+    font-weight:bold;
+    color:var(--navy);
+    white-space:nowrap;
+}
+
+.summary-row {
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    padding:11px 0;
+    border-bottom:1px solid var(--border);
+    font-size:14px;
+}
+
+.summary-row strong {
+    text-align:right;
+}
+
+.summary-total {
+    border:0;
+    color:var(--navy);
+    font-size:19px;
+    font-weight:bold;
+    padding-top:17px;
+}
+
+.note {
+    background:#fff8e9;
+    border:1px solid #f0dfb8;
+    color:#70551c;
+    border-radius:8px;
+    padding:12px;
+    font-size:13px;
+    line-height:1.6;
+    margin:14px 0;
+}
+
+.security-note {
+    background:#eaf5ef;
+    border:1px solid #c8e5d3;
+    color:#176b45;
+    padding:12px;
+    border-radius:8px;
+    font-size:13px;
+    line-height:1.6;
+    margin-bottom:14px;
+}
+
+.payment-option {
+    border:1px solid var(--border);
+    padding:14px;
+    border-radius:9px;
+    display:flex;
+    gap:10px;
+    align-items:center;
+}
+
+.payment-option input {
+    width:auto;
+}
+
+.payment-option strong {
+    color:var(--navy);
+}
+
+.primary-btn {
+    width:100%;
+    background:var(--teal);
+    color:white;
+    border:0;
+    padding:15px;
+    border-radius:9px;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.primary-btn:hover {
+    background:#12576e;
+}
+
+.primary-btn:disabled {
+    opacity:.6;
+    cursor:wait;
+}
+
+.secondary-btn {
+    background:var(--navy);
+    color:white;
+    border:0;
+    padding:12px 17px;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+.message {
+    display:none;
+    padding:13px;
+    border-radius:8px;
+    margin-bottom:15px;
+    overflow-wrap:anywhere;
+    line-height:1.5;
+}
+
+.message.error {
+    display:block;
+    color:var(--red);
+    background:#fdeeee;
+}
+
+.message.success {
+    display:block;
+    color:var(--green);
+    background:#eaf5ef;
+}
+
+.state {
+    background:white;
+    border:1px solid var(--border);
+    padding:30px 20px;
+    text-align:center;
+    border-radius:12px;
+    line-height:1.6;
+}
+
+.state h3 {
+    color:var(--navy);
+}
+
+.state a {
+    display:inline-block;
+    padding:11px 16px;
+    background:var(--teal);
+    color:white;
+    text-decoration:none;
+    border-radius:8px;
+}
+
+.receipt-number {
+    color:var(--green);
+    font-size:19px;
+    font-weight:bold;
+    overflow-wrap:anywhere;
+}
+
+.consent {
+    display:flex;
+    align-items:flex-start;
+    gap:9px;
+    margin:15px 0;
+    font-size:13px;
+    line-height:1.5;
+}
+
+.consent input {
+    width:auto;
+    margin-top:3px;
+}
+
+[hidden] {
+    display:none!important;
+}
+
+@media(max-width:760px) {
+    .layout {
+        grid-template-columns:1fr;
+    }
+}
+
+@media(max-width:500px) {
+    .form-grid {
+        grid-template-columns:1fr;
+    }
+
+    .field.full {
+        grid-column:auto;
+    }
+
+    .card {
+        padding:16px;
+    }
+}
+</style></head><body><header>
+    <h1>Farwa World</h1>
+    <a href="cart.html">Back to Cart</a>
+</header><main><div class="heading">
+    <h2>Secure Checkout</h2>
+    <p>Review your order and confirm the complete delivery price.</p>
+</div>
+
+<div id="message" class="message"></div>
+
+<section id="loadingState" class="state">
+    Loading your cart...
+</section>
+
+<section id="loginState" class="state" hidden>
+    <h3>Sign In Required</h3>
+    <p>Please sign in before placing your order.</p>
+    <a href="auth.html">Sign In</a>
+</section>
+
+<section id="emptyState" class="state" hidden>
+    <h3>Your Cart Is Empty</h3>
+    <p>Add products before proceeding to checkout.</p>
+    <a href="marketplace.html">Explore Marketplace</a>
+</section>
+
+<section id="errorState" class="state" hidden>
+    <h3>Checkout Unavailable</h3>
+    <p id="errorText"></p>
+    <button class="secondary-btn" id="retryButton">
+        Try Again
+    </button>
+</section>
+
+<section id="receiptState" class="state" hidden>
+    <h3>Order Successfully Created!</h3>
+    <p>Your order has been recorded.</p>
+
+    <div class="receipt-number" id="receiptNumber"></div>
+
+    <p id="receiptTotal"></p>
+    <p id="receiptStatus"></p>
+
+    <a href="my-orders.html">View My Orders</a>
+    <br><br>
+    <a href="marketplace.html">Continue Shopping</a>
+</section>
+
+<div id="checkoutContent" hidden>
+
+    <div class="layout">
+
+        <div>
+
+            <section class="card">
+
+                <h3>Delivery Information</h3>
+
+                <form id="checkoutForm">
+
+                    <div class="form-grid">
+
+                        <div class="field">
+                            <label for="recipientName">
+                                Full Name *
+                            </label>
+                            <input
+                                id="recipientName"
+                                type="text"
+                                maxlength="100"
+                                autocomplete="name"
+                                required
+                            >
+                        </div>
+
+                        <div class="field">
+                            <label for="phone">
+                                Phone Number *
+                            </label>
+                            <input
+                                id="phone"
+                                type="tel"
+                                maxlength="30"
+                                autocomplete="tel"
+                                required
+                            >
+                        </div>
+
+                        <div class="field full">
+                            <label for="address">
+                                Complete Address *
+                            </label>
+                            <textarea
+                                id="address"
+                                maxlength="500"
+                                autocomplete="street-address"
+                                required
+                            ></textarea>
+                        </div>
+
+                        <div class="field">
+                            <label for="city">
+                                City *
+                            </label>
+                            <input
+                                id="city"
+                                type="text"
+                                maxlength="100"
+                                autocomplete="address-level2"
+                                required
+                            >
+                        </div>
+
+                        <div class="field">
+                            <label for="country">
+                                Country *
+                            </label>
+                            <input
+                                id="country"
+                                type="text"
+                                maxlength="100"
+                                autocomplete="country-name"
+                                required
+                            >
+                        </div>
+
+                        <div class="field full">
+                            <label for="postalCode">
+                                Postal Code (Optional)
+                            </label>
+                            <input
+                                id="postalCode"
+                                type="text"
+                                maxlength="20"
+                                autocomplete="postal-code"
+                            >
+                        </div>
+
+                    </div>
+
+                </form>
+
+            </section>
+
+            <section class="card">
+
+                <h3>Payment Method</h3>
+
+                <div class="payment-option">
+                    <input
+                        type="radio"
+                        name="payment"
+                        id="cod"
+                        checked
+                        disabled
+                    >
+
+                    <div>
+                        <strong>Cash on Delivery</strong>
+                        <div style="font-size:12px;color:#718096;margin-top:5px">
+                            Pay when your order is delivered.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="note">
+                    Online payments will be enabled only through
+                    a supported and approved payment provider.
+                </div>
+
+            </section>
+
+        </div>
+
+        <div>
+
+            <section class="card">
+
+                <h3>Your Order</h3>
+
+                <div id="productList"></div>
+
+                <div class="summary-row">
+                    <span>Products Subtotal</span>
+                    <strong id="subtotal">—</strong>
+                </div>
+
+                <div class="summary-row">
+                    <span>Delivery Charges</span>
+                    <strong id="deliveryTotal">—</strong>
+                </div>
+
+                <div class="summary-row summary-total">
+                    <span>Total to Pay</span>
+                    <strong id="grandTotal">—</strong>
+                </div>
+
+                <div class="security-note">
+                    The final price is recalculated and checked
+                    by the secure server before the order is created.
+                </div>
+
+                <label class="consent">
+                    <input type="checkbox" id="confirmConsent">
+                    <span>
+                        I confirm the products, delivery address,
+                        payment method and complete displayed price.
+                        I agree to the applicable order and cancellation
+                        policies.
+                    </span>
+                </label>
+
+                <button
+                    type="submit"
+                    form="checkoutForm"
+                    class="primary-btn"
+                    id="placeOrderButton"
+                >
+                    Confirm My Order
+                </button>
+
+                <p style="font-size:12px;color:#718096;line-height:1.5">
+                    Your order will be created only after
+                    server-side validation.
+                </p>
+
+            </section>
+
+        </div>
+
+    </div>
+
+</div>
+
+</main><script src="config.js"></script><script src="supabase-client.js"></script><script>
+"use strict";
+
+(function() {
+
+    const $ = id => document.getElementById(id);
+
+    let db = null;
+    let currentUser = null;
+    let cartProducts = [];
+    let currency = null;
+    let subtotalValue = 0;
+    let deliveryValue = 0;
+    let totalValue = 0;
+    let busy = false;
+
+    const KEY_NAME = "farwa_checkout_request_v2";
+
+    function showMessage(text,type) {
+        $("message").textContent = text;
+        $("message").className = "message " + type;
+    }
+
+    function clearMessage() {
+        $("message").textContent = "";
+        $("message").className = "message";
+    }
+
+    function hideStates() {
+        $("loadingState").hidden = true;
+        $("loginState").hidden = true;
+        $("emptyState").hidden = true;
+        $("errorState").hidden = true;
+        $("receiptState").hidden = true;
+        $("checkoutContent").hidden = true;
+    }
+
+    function formatMoney(value) {
+        return Number(value).toLocaleString(undefined, {
+            minimumFractionDigits:2,
+            maximumFractionDigits:2
+        }) + " " + currency;
+    }
+
+    function getRequestId() {
+        let id = sessionStorage.getItem(KEY_NAME);
+
+        if (!id) {
+            if (!window.crypto ||
+                typeof window.crypto.randomUUID !== "function") {
+                throw new Error(
+                    "Secure request ID generation is unavailable. Please use HTTPS."
+                );
+            }
+
+            id = window.crypto.randomUUID();
+            sessionStorage.setItem(KEY_NAME,id);
+        }
+
+        return id;
+    }
+
+    async function getClient() {
+        if (!window.FARWA_DB ||
+            typeof window.FARWA_DB.getClient !== "function") {
+            throw new Error("Supabase client is unavailable.");
+        }
+
+        return await window.FARWA_DB.getClient();
+    }
+
+    async function getUser() {
+        if (window.FARWA_DB &&
+            typeof window.FARWA_DB.getCurrentUser === "function") {
+            return await window.FARWA_DB.getCurrentUser();
+        }
+
+        const result = await db.auth.getUser();
+
+        if (result.error) throw result.error;
+
+        return result.data.user;
+    }
+
+    async function loadCart() {
+
+        hideStates();
+        $("loadingState").hidden = false;
+        clearMessage();
+
+        try {
+
+            db = await getClient();
+            currentUser = await getUser();
+
+            if (!currentUser) {
+                hideStates();
+                $("loginState").hidden = false;
+                return;
+            }
+
+            const cartResult = await db
+                .from("fw_marketplace_cart")
+                .select("id,product_id,quantity")
+                .eq("user_id",currentUser.id);
+
+            if (cartResult.error) throw cartResult.error;
+
+            if (!cartResult.data || cartResult.data.length === 0) {
+                hideStates();
+                $("emptyState").hidden = false;
+                return;
+            }
+
+            const productIds = cartResult.data.map(
+                item => item.product_id
+            );
+
+            const productResult = await db
+                .from("fw_marketplace_products")
+                .select(
+                    "id,name,price,currency,stock,status,image_url,delivery_fee"
+                )
+                .in("id",productIds);
+
+            if (productResult.error) throw productResult.error;
+
+            const products = productResult.data || [];
+
+            cartProducts = cartResult.data.map(item => {
+
+                const product = products.find(
+                    p => p.id === item.product_id
+                );
+
+                if (!product) {
+                    throw new Error(
+                        "A product in your cart is unavailable."
+                    );
+                }
+
+                if (product.status !== "active") {
+                    throw new Error(
+                        "A product is no longer available: " +
+                        product.name
+                    );
+                }
+
+                if (!Number.isInteger(item.quantity) ||
+                    item.quantity < 1 ||
+                    Number(product.stock) < item.quantity) {
+                    throw new Error(
+                        "Insufficient stock for: " + product.name
+                    );
+                }
+
+                if (!Number.isFinite(Number(product.price)) ||
+                    Number(product.price) <= 0) {
+                    throw new Error(
+                        "Invalid product price: " + product.name
+                    );
+                }
+
+                if (!Number.isFinite(Number(product.delivery_fee)) ||
+                    Number(product.delivery_fee) < 0) {
+                    throw new Error(
+                        "Invalid delivery fee: " + product.name
+                    );
+                }
+
+                return {
+                    ...product,
+                    quantity:item.quantity
+                };
+            });
+
+            const currencies = [
+                ...new Set(
+                    cartProducts.map(
+                        p => String(p.currency || "").toUpperCase()
+                    )
+                )
+            ];
+
+            if (currencies.length !== 1 || !currencies[0]) {
+                throw new Error(
+                    "Please keep products with the same currency in your cart."
+                );
+            }
+
+            currency = currencies[0];
+
+            subtotalValue = 0;
+            deliveryValue = 0;
+
+            cartProducts.forEach(product => {
+                subtotalValue +=
+                    Number(product.price) * product.quantity;
+
+                deliveryValue +=
+                    Number(product.delivery_fee);
+            });
+
+            totalValue = subtotalValue + deliveryValue;
+
+            renderProducts();
+
+            $("subtotal").textContent =
+                formatMoney(subtotalValue);
+
+            $("deliveryTotal").textContent =
+                formatMoney(deliveryValue);
+
+            $("grandTotal").textContent =
+                formatMoney(totalValue);
+
+            hideStates();
+            $("checkoutContent").hidden = false;
+
+        } catch(error) {
+
+            console.error("Checkout loading error:",error);
+
+            hideStates();
+            $("errorState").hidden = false;
+            $("errorText").textContent =
+                error.message || "Unable to load checkout.";
+
+        }
+    }
+
+    function renderProducts() {
+
+        const list = $("productList");
+        list.replaceChildren();
+
+        cartProducts.forEach(product => {
+
+            const row = document.createElement("div");
+            row.className = "product";
+
+            const image = document.createElement("img");
+
+            image.src = product.image_url || "";
+            image.alt = product.name || "Product";
+
+            image.onerror = function() {
+                this.style.visibility = "hidden";
+            };
+
+            const info = document.createElement("div");
+            info.className = "product-info";
+
+            const name = document.createElement("strong");
+            name.textContent = product.name;
+
+            const details = document.createElement("small");
+            details.textContent =
+    
